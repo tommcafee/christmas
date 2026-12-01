@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree screen publisher</title>
+<style>
+:root{color-scheme:dark;--bg:#07111e;--panel:#0d1b2c;--line:#1f3149;--ink:#f3f6fa;--mute:#9fb0c4;--gold:#ffc94a;--green:#4be39a;--red:#ff8f98}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px;display:grid;gap:18px}
+h1{margin:0;font:800 30px/1.1 Georgia,serif}h1 em{font-style:normal;color:var(--gold)}
+h2{margin:0 0 6px;font:700 21px Georgia,serif}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:10px}
+input,textarea{font:15px ui-monospace,monospace;color:var(--ink);background:#081524;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{min-height:110px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#132840;color:var(--ink);cursor:pointer}
+button.pri{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-size:18px;min-height:56px;padding:0 28px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold)}
+#status{font-weight:600}
+details summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>Light Up the <em>Tree</em>: screen publisher</h1>
+
+  <section class="card">
+    <h2>Publish scores</h2>
+    <p class="hint">In the scorekeeper, click <b>Send to screens</b>. Then click the gold button below. The screens pick it up within 30 seconds and play Santa's reveal.</p>
+    <div class="row"><button class="pri" id="bPastePub">Paste and publish</button><span id="status"></span></div>
+    <details style="margin-top:14px"><summary>Paste by hand instead</summary>
+      <p class="hint" style="margin-top:8px">If the browser blocks reading the clipboard, press Ctrl+V in the box, then Publish.</p>
+      <textarea id="ta" placeholder="Paste the copied scores here"></textarea>
+      <div class="row" style="margin-top:10px"><button id="bPub">Publish</button></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>One-time setup on this computer</h2>
+    <p class="hint">Paste the <b>write</b> SAS link for the container (Read, Create and Write permissions). It is saved in this browser only, never in the page or on GitHub.</p>
+    <label>Container write SAS URL<input id="wSas" type="password" autocomplete="off" placeholder="https://ACCOUNT.blob.core.windows.net/momentum?sv=...&sig=..."></label>
+    <label>File name<input id="blob" value="christmas.json"></label>
+    <div class="row"><button id="bSave">Save</button><button id="bTest">Test connection</button><span id="setStatus"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Link for OptiSigns</h2>
+    <p class="hint">Paste the <b>read-only</b> SAS link for the container. This builds the web address to put in the OptiSigns Website app.</p>
+    <label>Container read-only SAS URL<input id="rSas" autocomplete="off" placeholder="https://ACCOUNT.blob.core.windows.net/momentum?sv=...&sp=r&sig=..."></label>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="lite" style="width:22px;height:22px" checked> Lite mode for the OptiSigns HDMI players (fewer heavy effects)</label>
+    <div class="row"><button id="bLink">Build link</button><button id="bCopyLink">Copy link</button></div>
+    <textarea id="link" readonly style="margin-top:10px;min-height:80px"></textarea>
+    <p class="hint" id="linkNote" style="margin-top:8px"></p>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ls = { get(k){ try{ return localStorage.getItem(k) || '' }catch(e){ return '' } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+$('wSas').value = ls.get('tree-wsas'); $('blob').value = ls.get('tree-blob') || 'christmas.json'; $('rSas').value = ls.get('tree-rsas');
+function blobUrl(sas, name){
+  const s = String(sas||'').trim(); const i = s.indexOf('?'); if (i < 0) return null;
+  const base = s.slice(0,i).replace(/\/+$/,''), q = s.slice(i);
+  return /\.json$/i.test(base) ? base + q : base + '/' + encodeURIComponent(name||'christmas.json') + q;
+}
+function msg(el, t, cls){ el.textContent = t; el.className = cls || ''; }
+$('bSave').onclick = () => { ls.set('tree-wsas', $('wSas').value.trim()); ls.set('tree-blob', $('blob').value.trim()); msg($('setStatus'), 'Saved on this computer', 'ok'); };
+async function publish(text){
+  const st = $('status');
+  let d; try { d = JSON.parse(text); } catch(e) { msg(st, 'That isn’t the copied scores. Click Send to screens in the scorekeeper first.', 'bad'); return; }
+  if (!d || !Array.isArray(d.people)) { msg(st, 'That isn’t the copied scores. Click Send to screens in the scorekeeper first.', 'bad'); return; }
+  const url = blobUrl(ls.get('tree-wsas') || $('wSas').value, ls.get('tree-blob') || $('blob').value);
+  if (!url) { msg(st, 'Do the one-time setup below first.', 'bad'); return; }
+  msg(st, 'Publishing…', 'warn');
+  try {
+    const r = await fetch(url, { method:'PUT', headers:{ 'x-ms-blob-type':'BlockBlob', 'Content-Type':'application/json', 'x-ms-blob-content-type':'application/json', 'x-ms-blob-cache-control':'no-cache, max-age=0' }, body: JSON.stringify(d) });
+    if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+    msg(st, `${d.label || 'Update'} published at ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}: ${d.people.length} SDRs. Screens update within 30 seconds.`, 'ok');
+    $('ta').value = '';
+  } catch(e) {
+    msg(st, 'Could not publish (' + e.message + '). Check the write link has not expired and CORS allows this site.', 'bad');
+  }
+}
+$('bPastePub').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch(e) {} if (!t) { msg($('status'), 'The browser blocked the clipboard. Use "Paste by hand instead" below.', 'warn'); document.querySelector('details').open = true; $('ta').focus(); return; } publish(t); };
+$('bPub').onclick = () => publish($('ta').value);
+$('bTest').onclick = async () => {
+  const url = blobUrl($('wSas').value, $('blob').value), st = $('setStatus');
+  if (!url) { msg(st, 'That doesn’t look like a SAS URL (it needs a ? with the token).', 'bad'); return; }
+  try {
+    const r = await fetch(url, { method:'PUT', headers:{ 'x-ms-blob-type':'BlockBlob', 'Content-Type':'application/json', 'x-ms-blob-cache-control':'no-cache, max-age=0' }, body: JSON.stringify({ v:1, n:0, label:'Connection test', people:[], settings:{} }) });
+    msg(st, r.ok ? 'Connected: test file written. Publish real scores to replace it.' : 'Azure said ' + r.status + ' ' + r.statusText + '. Check permissions (Create and Write) and expiry.', r.ok ? 'ok' : 'bad');
+  } catch(e) { msg(st, 'Blocked before reaching Azure. This is usually CORS: add this site to the storage account’s CORS rules.', 'bad'); }
+};
+$('bLink').onclick = () => {
+  const u = blobUrl($('rSas').value, ls.get('tree-blob') || $('blob').value);
+  if (!u) { msg($('linkNote'), 'That doesn’t look like a SAS URL.', 'bad'); return; }
+  ls.set('tree-rsas', $('rSas').value.trim());
+  if (/[?&]sp=[^&]*[wcd]/.test(u)) msg($('linkNote'), 'Careful: this link can write. Use a read-only one (sp=r) for the screens.', 'bad'); else msg($('linkNote'), 'Put this in the OptiSigns Website app.', 'ok');
+  const screen = new URL('screen.html', location.href);
+  $('link').value = screen.href + '?data=' + encodeURIComponent(u) + ($('lite').checked ? '&lite=1' : '');
+};
+$('bCopyLink').onclick = async () => { if (!$('link').value) $('bLink').click(); try { await navigator.clipboard.writeText($('link').value); msg($('linkNote'), 'Link copied.', 'ok'); } catch(e) { $('link').select(); } };
+}
+</script>
+</body>
+</html>
