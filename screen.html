@@ -203,6 +203,9 @@
 @keyframes dng{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
 .tb .kick{transform-box:fill-box;transform-origin:50% 0;animation:kck .22s ease-in-out infinite alternate}
 @keyframes kck{from{transform:rotate(-20deg) scaleY(.9)}to{transform:rotate(22deg)}}
+
+.tb .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
 </style>
 </head>
 <body>
@@ -266,21 +269,107 @@ function deer(x,y,rud,dl){
   </g></g>`;
 }
 /* ---------- Pip the elf (an original character) ---------- */
+/* ---------- shared gradients for the detailed elf and car ---------- */
+const RDEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="pe-skin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe9d4"/><stop offset=".55" stop-color="#f6c39c"/><stop offset="1" stop-color="#d48c66"/></radialGradient>
+ <radialGradient id="pe-felt" cx="35%" cy="25%" r="90%"><stop offset="0" stop-color="#47d17d"/><stop offset=".45" stop-color="#1f9150"/><stop offset="1" stop-color="#0c4f2b"/></radialGradient>
+ <radialGradient id="pe-hat" cx="30%" cy="30%" r="90%"><stop offset="0" stop-color="#3fc673"/><stop offset=".6" stop-color="#1a7d45"/><stop offset="1" stop-color="#0a4325"/></radialGradient>
+ <linearGradient id="pe-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#a8730f"/></linearGradient>
+ <radialGradient id="pe-fur" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e8edf3"/><stop offset="1" stop-color="#b9c5d3"/></radialGradient>
+ <radialGradient id="pe-iris" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#b5f0de"/><stop offset=".5" stop-color="#2c9a83"/><stop offset="1" stop-color="#174f45"/></radialGradient>
+ <radialGradient id="pe-blush"><stop offset="0" stop-color="#ff7d7d" stop-opacity=".55"/><stop offset="1" stop-color="#ff7d7d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pe-cyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+ <pattern id="pe-stripe" width="8" height="7" patternUnits="userSpaceOnUse"><rect width="8" height="7" fill="#f4f1ec"/><rect width="8" height="3.5" fill="#c8102e"/></pattern>
+ <linearGradient id="pe-belt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#3b220f"/></linearGradient>
+ <radialGradient id="pe-shadow"><stop offset="0" stop-color="#0a1622" stop-opacity=".45"/><stop offset="1" stop-color="#0a1622" stop-opacity="0"/></radialGradient>
+ <linearGradient id="car-paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6f"/><stop offset=".18" stop-color="#e3233a"/><stop offset=".5" stop-color="#b10f24"/><stop offset=".82" stop-color="#7a0816"/><stop offset="1" stop-color="#4a040c"/></linearGradient>
+ <linearGradient id="car-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="car-snowref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfeaf6" stop-opacity="0"/><stop offset="1" stop-color="#dfeaf6" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="car-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a7894"/><stop offset=".4" stop-color="#1b2c3f"/><stop offset="1" stop-color="#0a121c"/></linearGradient>
+ <linearGradient id="car-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#9aa6b4"/><stop offset="1" stop-color="#e6ebf1"/></linearGradient>
+ <radialGradient id="car-tyre" cx="50%" cy="45%" r="55%"><stop offset=".6" stop-color="#2b2e33"/><stop offset=".9" stop-color="#121417"/><stop offset="1" stop-color="#050607"/></radialGradient>
+ <radialGradient id="car-rim" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b8c2cd"/><stop offset="1" stop-color="#5d6773"/></radialGradient>
+ <radialGradient id="car-glow"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd76a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="car-rglow"><stop offset="0" stop-color="#ff8080" stop-opacity=".9"/><stop offset="1" stop-color="#ff2020" stop-opacity="0"/></radialGradient>
+ <linearGradient id="car-beam" x1="0" x2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+ <radialGradient id="car-shadow"><stop offset="0" stop-color="#0a1622" stop-opacity=".55"/><stop offset="1" stop-color="#0a1622" stop-opacity="0"/></radialGradient>
+ <linearGradient id="car-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d6e6"/></linearGradient>
+ <linearGradient id="car-tree" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f4a2a"/><stop offset=".5" stop-color="#26914f"/><stop offset="1" stop-color="#0c3b21"/></linearGradient>
+</defs></svg>`;
+
+/* ---------- Pip the elf, detailed felt-toy version (original character) ---------- */
 function elfG(pose){
-  const head=`<path d="M-11 -38 L-22 -45 L-11 -31Z M11 -38 L22 -45 L11 -31Z" fill="#f2c29b"/><circle cx="0" cy="-36" r="12.5" fill="#f6cfa8"/>
-   <circle cx="-7" cy="-32" r="2.6" fill="#ff8a8a" opacity=".6"/><circle cx="7" cy="-32" r="2.6" fill="#ff8a8a" opacity=".6"/>
-   <g class="pup"><circle cx="-4.5" cy="-37" r="2" fill="#1b1b1b"/><circle cx="4.5" cy="-37" r="2" fill="#1b1b1b"/></g>
-   <path d="M-5 -30.5 q5 5 10 0" stroke="#7a2a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-   <path d="M-13 -44 Q-9 -62 4 -67 Q17 -72 21 -59 Q14 -64 8 -57 Q4 -50 13 -44Z" fill="#2b9c57"/><path d="M-14 -46 Q0 -51 14 -46 L14 -41 Q0 -46 -14 -41Z" fill="#d61f33"/><path d="M-6 -48 v5 M0 -49 v5 M6 -48 v5" stroke="#fff" stroke-width="2"/><circle cx="21" cy="-59" r="3.8" fill="#ffd76a"/>`;
-  const body=`<path d="M-12 0 L-9 -24 L9 -24 L12 0Z" fill="#23864f"/><rect x="-11.5" y="-9" width="23" height="4" fill="#5a3a22"/><rect x="-2.5" y="-10" width="5" height="6" fill="#ffd76a"/>
-   <path d="M-10 -24 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5" fill="#ffd76a"/>`;
-  const leg=(x0,x1,y1)=>`<path d="M${x0} 0 L${x1} ${y1}" stroke="#d61f33" stroke-width="5" stroke-linecap="round"/><path d="M${x0} 0 L${x1} ${y1}" stroke="#fff" stroke-width="5" stroke-dasharray="3 3"/><path d="M${x1} ${y1+1} q-8 2 -10 -5" stroke="#1f7a45" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
-  const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#f6cfa8"/>`;
-  if(pose==='hang')return `<g class="kick">${leg(-5,-7,22)}${leg(5,8,21)}</g>${body}<path d="M-9 -20 L-8 -56 M9 -20 L8 -56" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-8,-58)}${hand(8,-58)}${head}`;
-  if(pose==='sit')return `<g class="swingleg">${leg(-5,-6,22)}${leg(5,7,21)}</g>${body}<path d="M-9 -20 L-15 -4 M9 -20 L15 -4" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-15,-3)}${hand(15,-3)}${head}`;
-  return `<g transform="translate(0 -24)">${leg(-5,-6,22)}${leg(5,6,22)}${body}<path d="M-9 -20 L-17 -32 M9 -20 L16 -6" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-17,-34)}${hand(16,-5)}${head}</g>`;
+  const arm=(x,y,a,len,blur)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-3.4" y="-1" width="6.8" height="${len}" rx="3.4" fill="url(#pe-felt)"/><rect x="-3.4" y="-1" width="6.8" height="${len}" rx="3.4" fill="url(#pe-cyl)" opacity=".7"/><rect x="-3.8" y="${len-4}" width="7.6" height="3" rx="1.5" fill="url(#pe-gold)"/><circle cy="${len+2}" r="3.6" fill="url(#pe-skin)"/><circle cx="-2.6" cy="${len+.5}" r="1.5" fill="url(#pe-skin)"/></g>`;
+  const leg=(x,a,len)=>`<g transform="translate(${x} 0) rotate(${a})"><rect x="-3.2" y="-1" width="6.4" height="${len}" rx="3" fill="url(#pe-stripe)"/><rect x="-3.2" y="-1" width="6.4" height="${len}" rx="3" fill="url(#pe-cyl)"/>
+    <path d="M3.4 ${len-3} Q3.6 ${len+5} -4 ${len+5} Q-11 ${len+5} -13.5 ${len-1} Q-14.5 ${len-5} -11 ${len-4} Q-8 ${len-1} -3.6 ${len-3}Z" fill="url(#pe-felt)"/><path d="M-12 ${len-3} q4 3 9 2" stroke="#0a3d21" stroke-width=".8" fill="none" opacity=".6"/><circle cx="-12.2" cy="${len-5}" r="2" fill="url(#pe-gold)"/><circle cx="-12.8" cy="${len-5.6}" r=".6" fill="#fff"/></g>`;
+  const head=`
+   <path d="M-11.5 -40 Q-19 -47 -25 -47 Q-20 -40 -12 -31Z" fill="url(#pe-skin)"/><path d="M-12.5 -38.5 Q-18 -43.5 -21.5 -44.5 Q-18 -39 -12.5 -33.5Z" fill="#e98f7b" opacity=".55"/>
+   <path d="M11.5 -40 Q19 -47 25 -47 Q20 -40 12 -31Z" fill="url(#pe-skin)"/><path d="M12.5 -38.5 Q18 -43.5 21.5 -44.5 Q18 -39 12.5 -33.5Z" fill="#e98f7b" opacity=".55"/>
+   <path d="M-12.5 -40 Q-14 -33 -10 -29 L-9 -40Z M12.5 -40 Q14 -33 10 -29 L9 -40Z" fill="#8a4a24"/>
+   <circle cx="0" cy="-35.5" r="12.8" fill="url(#pe-skin)"/>
+   <path d="M-12 -40 Q-6 -45 0 -43 Q6 -45 12 -40 Q8 -42 4 -40 Q0 -41 -4 -40 Q-8 -42 -12 -40Z" fill="#9a5530"/>
+   <circle cx="-7.6" cy="-31.2" r="4" fill="url(#pe-blush)"/><circle cx="7.6" cy="-31.2" r="4" fill="url(#pe-blush)"/>
+   <path d="M-7.6 -41 q2.4 -2.4 5 -1.4 M2.6 -42.4 q2.6 -1 5 1.4" stroke="#6b3a1c" stroke-width="1" fill="none" stroke-linecap="round"/>
+   <g class="eyes"><ellipse cx="-4.6" cy="-37.2" rx="2.9" ry="3.4" fill="#fff"/><ellipse cx="4.6" cy="-37.2" rx="2.9" ry="3.4" fill="#fff"/>
+    <g class="pup"><circle cx="-4.3" cy="-36.9" r="2.15" fill="url(#pe-iris)"/><circle cx="4.9" cy="-36.9" r="2.15" fill="url(#pe-iris)"/><circle cx="-4.3" cy="-36.9" r="1.05" fill="#0d1414"/><circle cx="4.9" cy="-36.9" r="1.05" fill="#0d1414"/>
+    <circle cx="-3.6" cy="-37.8" r=".65" fill="#fff"/><circle cx="5.6" cy="-37.8" r=".65" fill="#fff"/></g>
+    <path d="M-7.6 -38.6 q3 -2.8 6 0 M1.6 -38.6 q3 -2.8 6 0" stroke="#3b220f" stroke-width=".9" fill="none"/></g>
+   <ellipse cx="0" cy="-32.6" rx="2" ry="1.6" fill="#ec9f79"/><circle cx="-.6" cy="-33.2" r=".6" fill="#fff" opacity=".7"/>
+   <path d="M-4.6 -29.4 Q0 -25.2 4.6 -29.4 Q0 -27.6 -4.6 -29.4Z" fill="#a3302a"/><path d="M-2 -27.4 Q0 -26.6 2 -27.4" stroke="#ff9a9a" stroke-width=".8" fill="none"/>
+   <path d="M-14 -45 Q-11 -62 2 -68 Q12 -73 20 -68 Q27 -63 24 -55 Q21 -61 15 -60 Q9 -57 13 -45Z" fill="url(#pe-hat)"/>
+   <path d="M2 -66 Q12 -70 19 -66" stroke="#5fe09a" stroke-width="1" fill="none" opacity=".5"/><path d="M-6 -50 Q-2 -60 6 -63" stroke="#0a3d21" stroke-width=".9" fill="none" stroke-dasharray="1.6 1.6" opacity=".7"/>
+   ${[-13,-9.5,-6,-2.4,1.2,4.8,8.4,12,15].map((x,i)=>`<circle cx="${x}" cy="${-45.5+Math.abs(x)*.05+(i%2?.6:-.4)}" r="3.4" fill="url(#pe-fur)"/>`).join('')}
+   <circle cx="24.2" cy="-54" r="4.4" fill="url(#pe-gold)"/><path d="M21.6 -53.4 q2.6 1.6 5.2 0" stroke="#8a5a10" stroke-width=".8" fill="none"/><circle cx="23" cy="-55.6" r="1.2" fill="#fff" opacity=".85"/>`;
+  const body=`
+   <path d="M-12.5 0 Q-13.5 -12 -9.5 -24 L9.5 -24 Q13.5 -12 12.5 0 Q0 2.4 -12.5 0Z" fill="url(#pe-felt)"/>
+   <path d="M-10.8 -1.2 Q-11.6 -12 -8.4 -22.6" stroke="#7be6a7" stroke-width=".7" stroke-dasharray="1.4 1.4" fill="none" opacity=".6"/><path d="M10.8 -1.2 Q11.6 -12 8.4 -22.6" stroke="#0a3d21" stroke-width=".7" stroke-dasharray="1.4 1.4" fill="none" opacity=".6"/>
+   <rect x="-12.4" y="-10" width="24.8" height="4.6" rx="1.2" fill="url(#pe-belt)"/><rect x="-3" y="-11" width="6" height="6.6" rx="1" fill="url(#pe-gold)"/><rect x="-1.4" y="-9.4" width="2.8" height="3.4" fill="#3b220f"/>
+   <circle cx="0" cy="-16" r="1.2" fill="url(#pe-gold)"/><circle cx="0" cy="-20" r="1.2" fill="url(#pe-gold)"/>
+   ${[-10,-5,0,5,10].map(x=>`<path d="M${x-3.6} -24.6 Q${x} -16.6 ${x+3.6} -24.6Z" fill="url(#pe-gold)"/>`).join('')}`;
+  const shadow=w=>`<ellipse cx="0" cy="${w}" rx="16" ry="3.4" fill="url(#pe-shadow)"/>`;
+  if(pose==='hang')return `<g class="kick">${leg(-4.6,8,22)}${leg(4.6,-10,21)}</g>${arm(-9,-20,172,30)}${arm(9,-20,188,30)}${body}${head}`;
+  if(pose==='sit')return `<g class="swingleg">${leg(-4.6,-6,22)}${leg(4.6,8,21)}</g>${arm(-10,-20,22,17)}${arm(10,-20,-22,17)}${body}${head}`;
+  return `${shadow(1)}<g transform="translate(0 -26)">${leg(-4.6,2,24)}${leg(4.6,-2,24)}${arm(-10,-20,142,17)}${arm(10,-20,-16,17)}${body}${head}</g>`;
 }
 const elfSVG=pose=>`<svg viewBox="-32 -84 64 116" width="80" height="145" overflow="visible">${elfG(pose)}</svg>`;
+
+/* ---------- the Clarify car, detailed version (original design) ---------- */
+const carWheel=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="25" fill="#1a0306"/><circle cx="${cx}" cy="${cy}" r="21.5" fill="url(#car-tyre)"/><circle cx="${cx}" cy="${cy}" r="19.5" fill="none" stroke="#2c3036" stroke-width="1.2"/>
+  <circle cx="${cx}" cy="${cy}" r="13.5" fill="url(#car-rim)"/><circle cx="${cx}" cy="${cy}" r="11" fill="#3a424c"/><path d="M${cx-7} ${cy-9} a11 11 0 0 1 12 -1" stroke="#d61f33" stroke-width="3.2" fill="none"/>
+  <g>${[0,72,144,216,288].map(a=>`<path d="M${cx} ${cy} L${cx-2.2} ${cy-11.4} L${cx+2.2} ${cy-11.4}Z" fill="url(#car-rim)" transform="rotate(${a} ${cx} ${cy})"/>`).join('')}
+   <animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur=".45s" repeatCount="indefinite"/></g>
+  <circle cx="${cx}" cy="${cy}" r="3.6" fill="url(#car-chrome)"/><path d="M${cx-17} ${cy-12} a21 21 0 0 1 14 -8" stroke="#fff" stroke-width="1.6" fill="none" opacity=".35"/>`;
+const carSVG=drv=>`<svg viewBox="0 -64 340 190" width="340" height="190" overflow="visible">
+  <ellipse cx="170" cy="122" rx="165" ry="11" fill="url(#car-shadow)"/>
+  <path d="M330 70 L520 30 L520 118 L330 86Z" fill="url(#car-beam)"/>
+  <g><path d="M126 14 L170 -52 L214 14Z" fill="url(#car-tree)"/><path d="M136 -4 L170 -52 L204 -4Z" fill="url(#car-tree)" opacity=".9"/><path d="M146 -24 L170 -58 L194 -24Z" fill="url(#car-tree)"/>
+   <path d="M140 -8 q30 10 60 -6 M134 6 q36 10 72 -4" stroke="#f6f9fc" stroke-width="3" fill="none" opacity=".85"/>
+   ${[[150,-14,'#ff4d5e'],[180,-26,'#ffd76a'],[188,-2,'#6fb6ff'],[158,4,'#ffd76a'],[170,-38,'#ff9bd0'],[200,8,'#4be39a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" opacity=".35" class="gl"/><circle cx="${x}" cy="${y}" r="2.4" fill="${c}"/>`).join('')}
+   <path d="M170 -64 l2.4 5 5.4 .6 -4 3.6 1.2 5.4 -5 -2.8 -5 2.8 1.2 -5.4 -4 -3.6 5.4 -.6z" fill="url(#pe-gold)"/>
+   <rect x="164" y="12" width="12" height="8" fill="#5a3a22"/><path d="M120 18 L140 4 M220 18 L200 4" stroke="#c9a06a" stroke-width="2.2"/></g>
+  <rect x="118" y="17" width="124" height="4" rx="2" fill="url(#car-chrome)"/>
+  <path d="M14 98 Q10 70 36 64 L92 58 Q116 24 150 20 L232 20 Q262 22 284 52 L314 60 Q336 66 334 92 L332 102 Q331 108 322 108 L22 108 Q13 108 14 98Z" fill="url(#car-paint)"/>
+  <path d="M20 70 Q60 62 96 60 L300 60 Q322 62 330 72 L330 76 Q300 66 96 66 Q58 66 18 76Z" fill="url(#car-sheen)" opacity=".8"/>
+  <path d="M18 92 L332 92 L332 104 Q331 108 322 108 L22 108 Q15 108 16 100Z" fill="url(#car-snowref)"/>
+  <path d="M24 84 L330 84" stroke="#ffd76a" stroke-width="1.4" opacity=".8"/>
+  <path d="M96 58 Q118 28 150 24 L190 24 L190 58Z" fill="url(#car-glass)"/>
+  ${drv?`<defs><clipPath id="carwin"><path d="M198 24 L232 24 Q258 27 278 56 L198 58Z"/></clipPath></defs><path d="M198 24 L232 24 Q258 27 278 56 L198 58Z" fill="#203245"/><g clip-path="url(#carwin)"><g transform="translate(226 78) scale(.86)">${elfG('sit')}</g><circle cx="256" cy="52" r="10" fill="none" stroke="#151515" stroke-width="3.4"/></g><path d="M198 24 L232 24 Q258 27 278 56 L198 58Z" fill="url(#car-glass)" opacity=".38"/>`:`<path d="M198 24 L232 24 Q258 27 278 56 L198 58Z" fill="url(#car-glass)"/>`}
+  <path d="M112 56 L140 26 L152 26 L124 56Z M210 56 L236 26 L244 26 L218 56Z" fill="#fff" opacity=".2"/>
+  <path d="M96 58 Q118 28 150 24 L232 24 Q258 27 278 56" stroke="url(#car-chrome)" stroke-width="2.4" fill="none"/>
+  <rect x="190" y="24" width="8" height="34" fill="#2a0a10"/>
+  <path d="M194 62 L194 104 M106 62 Q104 84 110 104" stroke="#3a0410" stroke-width="1.2" opacity=".6" fill="none"/>
+  <rect x="168" y="68" width="16" height="3.6" rx="1.8" fill="url(#car-chrome)"/><rect x="262" y="68" width="16" height="3.6" rx="1.8" fill="url(#car-chrome)"/>
+  <path d="M276 52 q10 -4 14 4 l-10 4z" fill="url(#car-paint)"/><path d="M278 52 q8 -3 11 3" stroke="#fff" stroke-width="1" opacity=".5" fill="none"/>
+  <text x="150" y="88" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="21" fill="#000" opacity=".25" letter-spacing="1.5">Clarify</text>
+  <text x="149" y="86.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="21" fill="#fff" letter-spacing="1.5">Clarify</text>
+  <circle cx="328" cy="72" r="28" fill="url(#car-glow)"/><path d="M318 66 Q330 64 333 70 L333 76 Q326 76 318 72Z" fill="#fffbe8"/>
+  <circle cx="18" cy="74" r="18" fill="url(#car-rglow)"/><path d="M14 68 L24 66 L24 80 L15 80Z" fill="#ff2a2a"/>
+  <path d="M60 104 a28 28 0 0 1 56 0Z M234 104 a28 28 0 0 1 56 0Z" fill="#2a0a10"/>
+  ${carWheel(88,104)}${carWheel(262,104)}
+  <path d="M120 20 Q130 10 150 12 Q170 8 190 12 Q215 9 240 18 L240 22 L120 22Z" fill="url(#car-snow)"/>
+  <circle cx="340" cy="82" r="7" fill="#ff2a2a"/><circle cx="340" cy="82" r="15" fill="#ff2a2a" opacity=".3" class="nose"/><circle cx="338" cy="80" r="2" fill="#fff" opacity=".7"/>
+  </svg>`;
+
 function sleighSVG(elf,talk){
   return `<svg viewBox="0 0 700 230" width="700" height="230" overflow="visible">
   <path d="M318 118 Q420 112 418 104 M318 118 Q500 110 498 96 M318 118 Q580 108 578 104 M318 118 Q660 100 658 96" stroke="#ffd76a" stroke-width="2.5" fill="none" opacity=".9"/>
@@ -312,7 +401,7 @@ const HAT=`<svg class="shat" viewBox="0 0 40 30" aria-hidden="true"><path d="M5 
 const JOKES=[["What did one Christmas tree say to the other?","Lighten up!"],["What's every SDR's favourite carol?","Deck the Calls."],["What do you call Santa's little helpers?","Subordinate clauses."],["Why was the snowman looking through the carrots?","He was picking his nose."],["What do you get if you cross a snowman with a vampire?","Frostbite."],["What do elves learn at school?","The elf-abet."],["What's every elf's favourite music?","Wrap."],["Why is it so cold at Christmas?","Because it's Decembrrr."],["What do you call a cat on the beach at Christmas?","Sandy Claws."],["How do sheep say Merry Christmas?","Fleece Navidad."],["Who hides in the bakery at Christmas?","A mince spy."],["Why did Santa's helper see the doctor?","Low elf esteem."],["Where do snowmen keep their money?","In a snow bank."],["What does Santa say when he books a meeting?","Ho ho hold the date!"],["Why did the turkey join the band?","It had the drumsticks."],["What do you call a reindeer with no eyes?","No idea."]];
 function build(root){
   root.classList.add('tb');
-  root.innerHTML=`
+  root.innerHTML=RDEFS+`
   <svg class="lay z1" viewBox="0 0 1920 1080" aria-hidden="true" data-r="sky"></svg>
   <div class="lay z2" data-r="back"></div>
   <svg class="lay z3" viewBox="0 0 1920 1080" aria-hidden="true" data-r="scene"></svg>
@@ -432,21 +521,6 @@ function snowmanSVG(scarf,ball){
    <g class="hat"><rect x="-24" y="-147" width="48" height="7" rx="3" fill="#161616"/><rect x="-15" y="-180" width="30" height="35" rx="2" fill="#161616"/><rect x="-15" y="-156" width="30" height="7" fill="${scarf}"/><circle cx="9" cy="-152" r="4" fill="#35c97f"/><circle cx="12" cy="-156" r="3" fill="#d61f33"/></g>
    ${ball?'<circle cx="-54" cy="-50" r="11" fill="#fff"/>':''}</svg>`;
 }
-const carSVG=drv=>`<svg viewBox="0 -60 300 170" width="300" height="170" overflow="visible">
-  <ellipse cx="150" cy="104" rx="140" ry="9" fill="#000" opacity=".25"/>
-  <g><path d="M100 4 L148 -52 L196 4Z" fill="#1b6b43"/><path d="M110 -8 L148 -52 L186 -8Z" fill="#23864f"/><circle cx="148" cy="-55" r="5" fill="#ffd76a"/><circle cx="132" cy="-14" r="3.5" fill="#ff4d5e"/><circle cx="160" cy="-26" r="3.5" fill="#6fb6ff"/><circle cx="168" cy="-8" r="3.5" fill="#ffd76a"/>
-   <rect x="142" y="4" width="12" height="10" fill="#5a3a22"/><path d="M96 14 Q148 2 204 14" stroke="#e2c79a" stroke-width="3" fill="none"/></g>
-  <path d="M18 88 Q14 62 40 58 L86 54 Q108 18 140 14 L196 14 Q224 16 244 52 L274 58 Q292 64 290 88 Z" fill="#c8102e"/>
-  <path d="M96 54 Q114 24 140 22 L162 22 L162 54Z M172 22 L194 22 Q216 24 232 54 L172 54Z" fill="#bfe4ff"/>
-  ${drv?`<defs><clipPath id="carwin"><path d="M172 22 L194 22 Q216 24 232 54 L172 54Z"/></clipPath></defs><g clip-path="url(#carwin)"><g transform="translate(196 70) scale(.8)">${elfG('sit')}</g><circle cx="218" cy="50" r="9" fill="none" stroke="#222" stroke-width="3"/></g><path d="M172 22 L194 22 Q216 24 232 54 L172 54Z" fill="#fff" opacity=".12"/>`:''}
-  <path d="M96 54 Q114 24 140 22 L150 22 L118 54Z" fill="#fff" opacity=".35"/>
-  <rect x="18" y="66" width="272" height="7" fill="#fff" opacity=".9"/>
-  <text x="150" y="88" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="20" fill="#fff" letter-spacing="1">Clarify</text>
-  <circle cx="288" cy="72" r="9" fill="#ff2a2a"/><circle cx="288" cy="72" r="18" fill="#ff2a2a" opacity=".3" class="nose"/>
-  <rect x="270" y="60" width="14" height="8" rx="3" fill="#fff6c8"/><rect x="18" y="62" width="10" height="9" rx="2" fill="#ff8a3a"/>
-  <g><circle cx="76" cy="92" r="21" fill="#161a20"/><circle cx="76" cy="92" r="10" fill="#c9d3de"/><path d="M76 82 v20 M66 92 h20" stroke="#6b7684" stroke-width="3"/></g>
-  <g><circle cx="226" cy="92" r="21" fill="#161a20"/><circle cx="226" cy="92" r="10" fill="#c9d3de"/><path d="M226 82 v20 M216 92 h20" stroke="#6b7684" stroke-width="3"/></g>
-  <path d="M30 40 q6 -14 18 -6 q-8 4 -18 6z M258 40 q-6 -14 -18 -6 q8 4 18 6z" fill="#8d5a32" opacity="0"/></svg>`;
 const PENGUIN=`<svg viewBox="-40 -100 80 104" width="80" height="104" overflow="visible">
   <ellipse cx="0" cy="-38" rx="30" ry="40" fill="#14181f"/><ellipse cx="0" cy="-32" rx="20" ry="30" fill="#f7fbff"/>
   <circle cx="0" cy="-74" r="20" fill="#14181f"/><ellipse cx="0" cy="-70" rx="13" ry="11" fill="#f7fbff"/>
@@ -548,7 +622,7 @@ function installMoments(X){
   };
 
   M.car=async()=>{
-    const drv=elfHook.borrow(),W=300,H=170,Y=1034,car=make('mid',carSVG(drv),W,H,'car');
+    const drv=elfHook.borrow(),W=340,H=190,Y=1036,car=make('mid',carSVG(drv),W,H,'car');
     const tr=document.createElementNS('http://www.w3.org/2000/svg','svg');tr.setAttribute('viewBox','0 0 1920 1080');tr.setAttribute('class','lay');tr.style.opacity=0;
     tr.innerHTML=`<path d="M-20 1040 L700 1040 Q780 1030 840 1046 M-20 1050 L700 1050 Q790 1042 850 1056" stroke="#9fb3c8" stroke-width="6" fill="none" stroke-dasharray="10 6" opacity=".7"/><ellipse cx="900" cy="1048" rx="110" ry="14" stroke="#9fb3c8" stroke-width="6" fill="none" stroke-dasharray="10 6" opacity=".6"/>`;
     R.mid.insertBefore(tr,R.mid.firstChild);
@@ -819,7 +893,7 @@ function create(root,o={}){
   }
   return {render,reveal,fly,trot,flyBanner:()=>flyBanner(topLine(M)),play:MO.play,moments:MO.LIST,get busy(){return busy}};
 }
-return {create,prepare,points,W5,CATS,CATP,DEF};
+return {create,prepare,points,W5,CATS,CATP,DEF,elfG,carSVG,RDEFS};
 })();
 </script>
 <script>
