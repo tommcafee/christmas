@@ -41,16 +41,16 @@ details summary{cursor:pointer;font-weight:700}
   </section>
 
   <section class="card">
-    <h2>One-time setup on this computer</h2>
-    <p class="hint">Paste the <b>write</b> SAS link for the container (Read, Create and Write permissions). It is saved in this browser only, never in the page or on GitHub.</p>
-    <label>Container write SAS URL<input id="wSas" type="password" autocomplete="off" placeholder="https://ACCOUNT.blob.core.windows.net/momentum?sv=...&sig=..."></label>
+    <h2>Connection</h2>
+    <p class="hint">The storage links are built in and work until Saturday 5 December. Click <b>Test connection</b> to see what the screens are showing right now. Only change the link below if you generate a new one in Azure.</p>
+    <label>Container write SAS URL<input id="wSas" type="password" autocomplete="off"></label>
     <label>File name<input id="blob" value="christmas.json"></label>
     <div class="row"><button id="bSave">Save</button><button id="bTest">Test connection</button><span id="setStatus"></span></div>
   </section>
 
   <section class="card">
     <h2>Link for OptiSigns</h2>
-    <p class="hint">Paste the <b>read-only</b> SAS link for the container. This builds the web address to put in the OptiSigns Website app.</p>
+    <p class="hint">Ready to go: copy this into the OptiSigns Website app. The short address <b>https://tommcafee.github.io/christmas/screen.html</b> also works now.</p>
     <label>Container read-only SAS URL<input id="rSas" autocomplete="off" placeholder="https://ACCOUNT.blob.core.windows.net/momentum?sv=...&sp=r&sig=..."></label>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="lite" style="width:22px;height:22px" checked> Lite mode for the OptiSigns HDMI players (fewer heavy effects)</label>
     <div class="row"><button id="bLink">Build link</button><button id="bCopyLink">Copy link</button></div>
@@ -61,8 +61,10 @@ details summary{cursor:pointer;font-weight:700}
 <script>
 {
 const $ = id => document.getElementById(id);
+const WRITE_SAS = 'https://momentumdaystorage.blob.core.windows.net/momentum1stdec?sp=rcw&st=2026-12-01T11:15:58Z&se=2026-12-05T19:30:58Z&spr=https&sv=2026-02-06&sr=c&sig=PW7EKS%2FBpC7LmoH5hC4U%2BHUstbh%2Bh4va3tlEtyby%2BrI%3D';
+const READ_SAS = 'https://momentumdaystorage.blob.core.windows.net/momentum1stdec?sp=r&st=2026-12-01T11:25:43Z&se=2026-12-05T19:40:43Z&spr=https&sv=2026-02-06&sr=c&sig=65yaJxRGJo6C2lZ4HCDwYxxp9FZ%2FnXgR95vgelJ0uqQ%3D';
 const ls = { get(k){ try{ return localStorage.getItem(k) || '' }catch(e){ return '' } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
-$('wSas').value = ls.get('tree-wsas'); $('blob').value = ls.get('tree-blob') || 'christmas.json'; $('rSas').value = ls.get('tree-rsas');
+$('wSas').value = ls.get('tree-wsas') || WRITE_SAS; $('blob').value = ls.get('tree-blob') || 'christmas.json'; $('rSas').value = ls.get('tree-rsas') || READ_SAS;
 function blobUrl(sas, name){
   const s = String(sas||'').trim(); const i = s.indexOf('?'); if (i < 0) return null;
   const base = s.slice(0,i).replace(/\/+$/,''), q = s.slice(i);
@@ -74,7 +76,7 @@ async function publish(text){
   const st = $('status');
   let d; try { d = JSON.parse(text); } catch(e) { msg(st, 'That isn’t the copied scores. Click Send to screens in the scorekeeper first.', 'bad'); return; }
   if (!d || !Array.isArray(d.people)) { msg(st, 'That isn’t the copied scores. Click Send to screens in the scorekeeper first.', 'bad'); return; }
-  const url = blobUrl(ls.get('tree-wsas') || $('wSas').value, ls.get('tree-blob') || $('blob').value);
+  const url = blobUrl(ls.get('tree-wsas') || WRITE_SAS, ls.get('tree-blob') || 'christmas.json');
   if (!url) { msg(st, 'Do the one-time setup below first.', 'bad'); return; }
   msg(st, 'Publishing…', 'warn');
   try {
@@ -90,11 +92,13 @@ $('bPastePub').onclick = async () => { let t = ''; try { t = await navigator.cli
 $('bPub').onclick = () => publish($('ta').value);
 $('bTest').onclick = async () => {
   const url = blobUrl($('wSas').value, $('blob').value), st = $('setStatus');
-  if (!url) { msg(st, 'That doesn’t look like a SAS URL (it needs a ? with the token).', 'bad'); return; }
+  if (!url) { msg(st, 'That doesn\u2019t look like a SAS URL (it needs a ? with the token).', 'bad'); return; }
   try {
-    const r = await fetch(url, { method:'PUT', headers:{ 'x-ms-blob-type':'BlockBlob', 'Content-Type':'application/json', 'x-ms-blob-cache-control':'no-cache, max-age=0' }, body: JSON.stringify({ v:1, n:0, label:'Connection test', people:[], settings:{} }) });
-    msg(st, r.ok ? 'Connected: test file written. Publish real scores to replace it.' : 'Azure said ' + r.status + ' ' + r.statusText + '. Check permissions (Create and Write) and expiry.', r.ok ? 'ok' : 'bad');
-  } catch(e) { msg(st, 'Blocked before reaching Azure. This is usually CORS: add this site to the storage account’s CORS rules.', 'bad'); }
+    const r = await fetch(url + '&_=' + Date.now(), { cache:'no-store' });
+    if (r.ok) { let d = {}; try { d = await r.json(); } catch(e) {} msg(st, `Connected. The screens currently show: ${d.label || 'test data'} (${(d.people||[]).length} SDRs).`, 'ok'); }
+    else if (r.status === 404) msg(st, 'Connected. Nothing published yet.', 'ok');
+    else msg(st, 'Azure said ' + r.status + ' ' + r.statusText + '. The link may have expired.', 'bad');
+  } catch(e) { msg(st, 'Blocked before reaching Azure. Check CORS allows https://tommcafee.github.io.', 'bad'); }
 };
 $('bLink').onclick = () => {
   const u = blobUrl($('rSas').value, ls.get('tree-blob') || $('blob').value);
@@ -104,6 +108,7 @@ $('bLink').onclick = () => {
   const screen = new URL('screen.html', location.href);
   $('link').value = screen.href + '?data=' + encodeURIComponent(u) + ($('lite').checked ? '&lite=1' : '');
 };
+$('bLink').click();
 $('bCopyLink').onclick = async () => { if (!$('link').value) $('bLink').click(); try { await navigator.clipboard.writeText($('link').value); msg($('linkNote'), 'Link copied.', 'ok'); } catch(e) { $('link').select(); } };
 }
 </script>
