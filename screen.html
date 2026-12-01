@@ -194,6 +194,15 @@
 .tb.lite .tw,.tb.lite .aur,.tb.lite .b.gold .orb,.tb.lite .stspin,.tb.lite .tinsel i{animation:none!important}
 .tb.lite .card::after,.tb.lite .holly,.tb.lite .sleigh.back,.tb.lite .sleigh.front{filter:none!important}
 .tb.lite .card{background:rgba(9,20,35,.97)}
+/* Pip the elf */
+.tb .elf .pup{animation:glance 3.2s ease-in-out infinite}
+@keyframes glance{0%,40%{transform:translateX(0)}50%,80%{transform:translateX(2.5px)}90%{transform:translateX(-2px)}}
+.tb .swingleg{transform-box:fill-box;transform-origin:50% 0;animation:sleg 1.2s ease-in-out infinite alternate}
+@keyframes sleg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.tb .dangle{transform-box:fill-box;transform-origin:50% 0;animation:dng .5s ease-in-out infinite alternate}
+@keyframes dng{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
+.tb .kick{transform-box:fill-box;transform-origin:50% 0;animation:kck .22s ease-in-out infinite alternate}
+@keyframes kck{from{transform:rotate(-20deg) scaleY(.9)}to{transform:rotate(22deg)}}
 </style>
 </head>
 <body>
@@ -256,7 +265,23 @@ function deer(x,y,rud,dl){
   <path d="M16 -10 q8 6 14 -4" stroke="#c8102e" stroke-width="4" fill="none"/><circle cx="23" cy="-5" r="3.4" fill="#ffd76a"/>
   </g></g>`;
 }
-function sleighSVG(){
+/* ---------- Pip the elf (an original character) ---------- */
+function elfG(pose){
+  const head=`<path d="M-11 -38 L-22 -45 L-11 -31Z M11 -38 L22 -45 L11 -31Z" fill="#f2c29b"/><circle cx="0" cy="-36" r="12.5" fill="#f6cfa8"/>
+   <circle cx="-7" cy="-32" r="2.6" fill="#ff8a8a" opacity=".6"/><circle cx="7" cy="-32" r="2.6" fill="#ff8a8a" opacity=".6"/>
+   <g class="pup"><circle cx="-4.5" cy="-37" r="2" fill="#1b1b1b"/><circle cx="4.5" cy="-37" r="2" fill="#1b1b1b"/></g>
+   <path d="M-5 -30.5 q5 5 10 0" stroke="#7a2a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+   <path d="M-13 -44 Q-9 -62 4 -67 Q17 -72 21 -59 Q14 -64 8 -57 Q4 -50 13 -44Z" fill="#2b9c57"/><path d="M-14 -46 Q0 -51 14 -46 L14 -41 Q0 -46 -14 -41Z" fill="#d61f33"/><path d="M-6 -48 v5 M0 -49 v5 M6 -48 v5" stroke="#fff" stroke-width="2"/><circle cx="21" cy="-59" r="3.8" fill="#ffd76a"/>`;
+  const body=`<path d="M-12 0 L-9 -24 L9 -24 L12 0Z" fill="#23864f"/><rect x="-11.5" y="-9" width="23" height="4" fill="#5a3a22"/><rect x="-2.5" y="-10" width="5" height="6" fill="#ffd76a"/>
+   <path d="M-10 -24 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5" fill="#ffd76a"/>`;
+  const leg=(x0,x1,y1)=>`<path d="M${x0} 0 L${x1} ${y1}" stroke="#d61f33" stroke-width="5" stroke-linecap="round"/><path d="M${x0} 0 L${x1} ${y1}" stroke="#fff" stroke-width="5" stroke-dasharray="3 3"/><path d="M${x1} ${y1+1} q-8 2 -10 -5" stroke="#1f7a45" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#f6cfa8"/>`;
+  if(pose==='hang')return `<g class="kick">${leg(-5,-7,22)}${leg(5,8,21)}</g>${body}<path d="M-9 -20 L-8 -56 M9 -20 L8 -56" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-8,-58)}${hand(8,-58)}${head}`;
+  if(pose==='sit')return `<g class="swingleg">${leg(-5,-6,22)}${leg(5,7,21)}</g>${body}<path d="M-9 -20 L-15 -4 M9 -20 L15 -4" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-15,-3)}${hand(15,-3)}${head}`;
+  return `<g transform="translate(0 -24)">${leg(-5,-6,22)}${leg(5,6,22)}${body}<path d="M-9 -20 L-17 -32 M9 -20 L16 -6" stroke="#23864f" stroke-width="5" stroke-linecap="round"/>${hand(-17,-34)}${hand(16,-5)}${head}</g>`;
+}
+const elfSVG=pose=>`<svg viewBox="-32 -84 64 116" width="80" height="145" overflow="visible">${elfG(pose)}</svg>`;
+function sleighSVG(elf,talk){
   return `<svg viewBox="0 0 700 230" width="700" height="230" overflow="visible">
   <path d="M318 118 Q420 112 418 104 M318 118 Q500 110 498 96 M318 118 Q580 108 578 104 M318 118 Q660 100 658 96" stroke="#ffd76a" stroke-width="2.5" fill="none" opacity=".9"/>
   ${deer(420,108,0,0)}${deer(500,98,0,.2)}${deer(580,106,0,.1)}${deer(660,96,1,.3)}
@@ -277,6 +302,7 @@ function sleighSVG(){
   <path d="M100 128 q40 -14 80 0 t80 0 t60 -4" stroke="#ffd76a" stroke-width="3" fill="none" opacity=".8"/>
   <path d="M110 165 v22 M200 165 v22 M280 165 v22" stroke="#d9b45a" stroke-width="6"/>
   <path d="M40 190 H330 q36 0 40 -26 q2 -18 -16 -18" stroke="#ffd76a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  ${elf?`<g transform="translate(58 192)"><g class="dangle"><g transform="translate(0 58) scale(1.1)">${elfG('hang')}</g></g>${talk?`<text x="-80" y="150" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#fff" stroke="#c8102e" stroke-width="5" paint-order="stroke">${talk}</text>`:''}</g>`:''}
   </svg>`;
 }
 
@@ -453,7 +479,7 @@ function gift(c,r){return `<svg viewBox="-30 -30 60 60" width="100%" height="100
 const CHUTE=`<svg viewBox="-50 -60 100 70" width="100" height="70" overflow="visible"><path d="M-46 0 Q-46 -56 0 -56 Q46 -56 46 0 Q34 -10 23 0 Q12 -10 0 0 Q-12 -10 -23 0 Q-34 -10 -46 0Z" fill="#fff"/><path d="M-23 0 Q-20 -40 0 -56 Q20 -40 23 0" fill="#d61f33" opacity=".85"/><path d="M-46 0 L-6 52 M46 0 L6 52 M0 0 L0 52" stroke="#e9eef5" stroke-width="1.5"/></svg>`;
 
 function installMoments(X){
-  const {R,root,parts,burst,emit,fly,trot,storm,flyBanner,lite} = X;
+  const {R,root,parts,burst,emit,fly,trot,storm,flyBanner,lite,elfHook,stagePt} = X;
   const P=(x,y,w,h,ex='')=>`translate(${x-w/2}px,${y-h}px) ${ex}`;
   function make(layer,html,w,h,cls=''){const d=document.createElement('div');d.className='mo '+cls;d.style.width=w+'px';d.style.height=h+'px';d.innerHTML=html;R[layer].appendChild(d);return d}
   const go=(e,kf,o)=>new Promise(r=>{const a=e.animate(kf,Object.assign({fill:'forwards'},typeof o==='number'?{duration:o}:o));a.onfinish=()=>r(a)});
@@ -466,7 +492,43 @@ function installMoments(X){
   /* the resident snowman */
   const SMX=528,SMY=1034,sm=make('mid',snowmanSVG('#c8102e'),140,205,'sm');const smBase=P(SMX,SMY,140,205);sm.style.transform=smBase;
 
+  /* Pip the elf sneaks between hiding places */
+  const EW=80,EH=145,K=1.25;
+  const elf=make('mid',elfSVG('stand'),EW,EH,'elf');elf.style.opacity=0;
+  const pos=(pose,x,y)=>pose==='sit'?P(x,y+32*K,EW,EH):pose==='hang'?P(x,y-26*K+EH,EW,EH):P(x,y+8*K,EW,EH);
+  const peek=(dy,rot='')=>b=>[{transform:b+` translateY(${dy}px)`},{transform:b+` translateY(${dy}px)`,offset:.3},{transform:b+' translateY(0) '+rot,offset:.45},{transform:b+' translateY(0) '+rot,offset:.85},{transform:b+` translateY(${dy}px)`}];
+  const SPOTS=[
+    {id:'snowman',pose:'stand',x:592,y:1032,behind:true,kf:b=>[{transform:b+' translateX(-34px)'},{transform:b+' translateX(-34px)',offset:.3},{transform:b+' translateX(0) rotate(6deg)',offset:.45},{transform:b+' translateX(0) rotate(6deg)',offset:.85},{transform:b+' translateX(-34px)'}],dur:5200},
+    {id:'hat',pose:'stand',x:528,y:916,behind:true,kf:peek(46),dur:4600},
+    {id:'present',pose:'sit',x:852,y:929},
+    {id:'sign',pose:'sit',x:1372,y:910},
+    {id:'moon',pose:'sit',x:650,y:124},
+    {id:'star',pose:'sit',x:960,y:64},
+    {id:'lights',pose:'hang',x:600,y:36,kf:b=>[{transform:b+' rotate(-9deg)'},{transform:b+' rotate(9deg)'}],dur:1400,alt:1,origin:'50% 0%'},
+    {id:'paneltop',pose:'stand',x:1790,y:112,kf:peek(60),dur:5000},
+    {id:'titletop',pose:'stand',x:300,y:112,kf:peek(60,'rotate(-6deg)'),dur:5600}
+  ];
+  let cur=null,idle=null,away=false,lastId='';
+  function place(){
+    const pool=SPOTS.filter(p=>p.id!==lastId);const sp=pool[Math.floor(Math.random()*pool.length)];lastId=sp.id;cur=sp;
+    elf.innerHTML=elfSVG(sp.pose);elf.style.transformOrigin=sp.origin||'50% 100%';
+    if(sp.behind)R.mid.insertBefore(elf,sm);else R.mid.appendChild(elf);
+    const b=pos(sp.pose,sp.x,sp.y);elf.style.transform=b;
+    if(idle){idle.cancel();idle=null}
+    elf.animate([{transform:b+' scale(.2)',opacity:0},{transform:b+' scale(1.15)',opacity:1,offset:.6},{transform:b,opacity:1}],{duration:450,easing:'ease-out'}).onfinish=()=>{
+      elf.style.opacity=1;if(sp.kf&&cur===sp)idle=elf.animate(sp.kf(b),{duration:sp.dur,iterations:Infinity,direction:sp.alt?'alternate':'normal',easing:'ease-in-out'});};
+    elf.style.opacity=1;
+    if(Math.random()<.35)setTimeout(()=>say(['Shh!','Hee hee!','You can’t see me!','*tiptoes*'][Math.floor(Math.random()*4)],sp.x+30,Math.max(40,sp.y-170),1500,30),900);
+  }
+  function hideElf(){if(cur){const q=stagePt(elf,.5,.5);burst(q.x,q.y,18,['#ffffff','#ffd76a','#4be39a'])}if(idle){idle.cancel();idle=null}elf.style.opacity=0;cur=null}
+  function sneak(){if(away)return;hideElf();setTimeout(()=>{if(!away)place()},700)}
+  function loop(){sneak();setTimeout(loop,22000+Math.random()*16000)}
+  setTimeout(loop,3000);
+  elfHook.borrow=()=>{if(away)return false;away=true;hideElf();return true};
+  elfHook.release=()=>{away=false;setTimeout(place,600)};
+
   const M={};
+  M.elf=()=>{sneak();return new Promise(r=>setTimeout(r,1500))};
   M.sleigh=()=>fly(false);
   M.banner=()=>flyBanner();
   M.rudolph=()=>{trot();return new Promise(r=>setTimeout(r,15000))};
@@ -576,7 +638,7 @@ function installMoments(X){
       all.push(go(p,k,{duration:7000+i*300,delay:i*450,easing:'linear'}).then(()=>go(p,[{opacity:1},{opacity:0}],600)).then(()=>p.remove()))}
     say('Special delivery!',960,260,2600,60);await Promise.all(all)};
 
-  const LIST=[['banner','Santa flies the top bauble banner'],['sleigh',"Santa's sleigh"],['rudolph','Rudolph runs across the snow'],['snowball','Snowball fight'],['car','Clarify car drifts in the snow'],['santa','Santa pops out of a present'],['dance','Snowman dance'],['penguin','Penguin slide'],['gingerbread','Gingerbread runaway'],['robin','Robin on the North Pole sign'],['jingle','Jingle bells'],['pies',"Mince pie o'clock"],['parachutes','Presents by parachute'],['fireworks','Fireworks'],['meteors','Shooting star shower'],['aurora','Northern lights'],['blizzard','Blizzard'],['disco','Disco tree']];
+  const LIST=[['banner','Santa flies the top bauble banner'],['elf','Where’s the elf? (he moves)'],['sleigh',"Santa's sleigh"],['rudolph','Rudolph runs across the snow'],['snowball','Snowball fight'],['car','Clarify car drifts in the snow'],['santa','Santa pops out of a present'],['dance','Snowman dance'],['penguin','Penguin slide'],['gingerbread','Gingerbread runaway'],['robin','Robin on the North Pole sign'],['jingle','Jingle bells'],['pies',"Mince pie o'clock"],['parachutes','Presents by parachute'],['fireworks','Fireworks'],['meteors','Shooting star shower'],['aurora','Northern lights'],['blizzard','Blizzard'],['disco','Disco tree']];
   const running=new Set();
   async function play(id){if(id==='random'){const pool=LIST.filter(([k])=>!running.has(k)&&!(lite&&['aurora','disco','blizzard'].includes(k)));id=pool[Math.floor(Math.random()*pool.length)][0]}
     if(running.has(id)||!M[id])return;running.add(id);try{await M[id]()}catch(e){}running.delete(id)}
@@ -588,6 +650,7 @@ function create(root,o={}){
   const lite=!!o.lite;const R=build(root);drawSky(R);if(lite)root.classList.add('lite');
   const els={};let M=prepare(null),page=0,shownPrizes=-1,heavy=false,busy=false;
   const big=Array.from({length:14},()=>({x:Math.random()*1920,y:Math.random()*1080,s:7+Math.random()*9,v:.35+Math.random()*.4,a:Math.random()*6,va:(Math.random()-.5)*.02})),flakes=[],parts=[];for(let i=0;i<240;i++)flakes.push({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.6+.8,v:Math.random()*.8+.4,w:Math.random()*6});
+  const elfHook={borrow:()=>false,release:()=>{}};
   const flying=new Set(),emit=new Set(),storm={on:false,wind:0};
 
   function setText(k,v){R[k].textContent=v}
@@ -685,7 +748,7 @@ function create(root,o={}){
   /* ---------- sleigh flights ---------- */
   function fly(front,dir){
     return new Promise(res=>{
-      const el=document.createElement('div');el.className='sleigh '+(front?'front':'back');el.innerHTML=sleighSVG();
+      const el=document.createElement('div');el.className='sleigh '+(front?'front':'back');const withElf=(front||Math.random()<.5)&&elfHook.borrow();el.innerHTML=sleighSVG(withElf,front&&withElf&&(dir||1)>0?'Wait for meee!':'');
       (front?R.front:R.back).appendChild(el);
       const s=front?1.05:.4, d=dir||(Math.random()<.5?1:-1), w=700*s;
       const y0=front?560:200+Math.random()*120;
@@ -693,7 +756,7 @@ function create(root,o={}){
       const kf=[];for(let i=0;i<=8;i++){const f=i/8,x=lerp(xs[0],xs[1],f),y=y0-(front?300:90)*Math.sin(f*Math.PI)+Math.sin(f*Math.PI*4)*(front?18:12);
         kf.push({transform:`translate(${x}px,${y}px) scale(${d*s},${s}) rotate(${-4*Math.cos(f*Math.PI*2)}deg)`})}
       const a=el.animate(kf,{duration:front?5200:16000,easing:'linear'});const rec={el,dir:d,front};flying.add(rec);
-      a.onfinish=()=>{flying.delete(rec);el.remove();res()};
+      a.onfinish=()=>{flying.delete(rec);el.remove();if(withElf)elfHook.release();res()};
     });
   }
   function topLine(m){const b=m.bookers&&m.bookers[0];
@@ -701,27 +764,27 @@ function create(root,o={}){
     if(m.star)return {k:'Star of the Tree',n:m.star.name,s:`${m.star.pts} points`};return {k:'Light Up the Tree',n:'Merry Christmas!',s:'Every point lights a bauble'}}
   function flyBanner(t,dur=7600){
     return new Promise(res=>{
-      const BW=660,SW=700,el=document.createElement('div');el.className='sleigh front towing';el.style.width=(BW+SW+40)+'px';el.style.height='260px';
+      const withElf=elfHook.borrow();const BW=660,SW=700,el=document.createElement('div');el.className='sleigh front towing';el.style.width=(BW+SW+40)+'px';el.style.height='260px';
       const nm=String(t.n),fs=nm.length>18?50:nm.length>13?60:70;
       el.innerHTML=`<div class="tow"><small></small><b style="font-size:${fs}px"></b><span></span></div>
         <svg class="ropes" width="${BW+120}" height="230" style="position:absolute;left:0;top:0;overflow:visible"><path d="M${BW-6} 62 Q${BW+60} 90 ${BW+112} 150 M${BW-6} 168 Q${BW+60} 170 ${BW+112} 158" stroke="#ffd76a" stroke-width="3" fill="none"/></svg>
-        <div style="position:absolute;left:${BW+40}px;top:0">${sleighSVG()}</div>`;
+        <div style="position:absolute;left:${BW+40}px;top:0">${sleighSVG(withElf,withElf?'Hold on!':'')}</div>`;
       const tw=el.querySelector('.tow');tw.children[0].textContent=t.k;tw.children[1].textContent=nm;tw.children[2].textContent=t.s||'';
       R.front.appendChild(el);
       const sc=.95,w=(BW+SW+40)*sc,y0=360,kf=[];
       for(let i=0;i<=10;i++){const f=i/10,x=lerp(-w-60,1980,f),y=y0-120*Math.sin(f*Math.PI)+Math.sin(f*Math.PI*4)*14;kf.push({transform:`translate(${x}px,${y}px) scale(${sc}) rotate(${-2.5*Math.cos(f*Math.PI*2)}deg)`})}
       const a=el.animate(kf,{duration:dur,easing:'cubic-bezier(.35,.1,.65,.9)'});const rec={el,dir:1,front:true,fx:(BW+90)/(BW+SW+40),fy:.75};flying.add(rec);
-      a.onfinish=()=>{flying.delete(rec);el.remove();res()};
+      a.onfinish=()=>{flying.delete(rec);el.remove();if(withElf)elfHook.release();res()};
     });
   }
   function trot(){
     const el=document.createElement('div');el.className='sleigh';el.style.width='240px';el.style.height='120px';
-    el.innerHTML=`<svg viewBox="-60 -70 140 110" width="240" height="190" overflow="visible">${deer(0,0,1,0)}</svg>`;R.mid.appendChild(el);
+    const rider=elfHook.borrow();el.innerHTML=`<svg viewBox="-60 -70 140 110" width="240" height="190" overflow="visible">${deer(0,0,1,0)}${rider?`<g transform="translate(-4 -9) scale(.62)">${elfG('sit')}</g>`:''}</svg>`;R.mid.appendChild(el);
     const d=Math.random()<.5?1:-1,xs=d>0?[-260,2100]:[2180,-180],kf=[];
     for(let i=0;i<=20;i++){const f=i/20;kf.push({transform:`translate(${lerp(xs[0],xs[1],f)}px,${905-Math.abs(Math.sin(f*Math.PI*14))*16}px) scale(${d},1)`})}
-    el.animate(kf,{duration:15000,easing:'linear'}).onfinish=()=>el.remove();
+    el.animate(kf,{duration:15000,easing:'linear'}).onfinish=()=>{el.remove();if(rider)elfHook.release()};
   }
-  const MO=installMoments({lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))});
+  const MO=installMoments({stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))});
   function ambient(){if(!busy&&!document.hidden&&M.S.moments!==false&&!MO.running)MO.play(Math.random()<.3?'banner':'random');setTimeout(ambient,30000+Math.random()*25000)}
   setTimeout(ambient,6000);
   setInterval(()=>{if(busy)return;const s=document.createElement('div');s.className='shoot';const x=300+Math.random()*1300,y=60+Math.random()*250;s.style.left=x+'px';s.style.top=y+'px';R.back.appendChild(s);
