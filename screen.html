@@ -763,13 +763,13 @@ return {create,prepare,points,W5,CATS,CATP,DEF};
 {
 /* ================= SETTINGS =================
    DATA_URL: the blob JSON the screen publisher writes to (same storage as the Exchange day).
-   Normally passed on the URL as ?data=... (build the link with publisher.html). Add &lite=1 for weaker players, or ?demo=1 to preview with sample data. */
-const DATA_URL = ''; // leave blank: the read link goes in the OptiSigns URL so it isn't in the public repo
+   Lite mode is on by default for the OptiSigns players; add ?full=1 for every effect, or ?demo=1 for sample data. */
+const DATA_URL = 'https://momentumdaystorage.blob.core.windows.net/momentum1stdec/christmas.json?sp=r&st=2026-12-01T11:25:43Z&se=2026-12-05T19:40:43Z&spr=https&sv=2026-02-06&sr=c&sig=65yaJxRGJo6C2lZ4HCDwYxxp9FZ%2FnXgR95vgelJ0uqQ%3D'; // read-only link, expires Sat 5 Dec 19:40
 const POLL_SECONDS = 30;
 /* ============================================ */
 const q = new URLSearchParams(location.search);
-const url = q.get('data') || DATA_URL, demo = q.has('demo') || !/^https?:/.test(url);
-const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: new URLSearchParams(location.search).has('lite') });
+const url = q.get('data') || DATA_URL, demo = q.has('demo');
+const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: !new URLSearchParams(location.search).has('full') });
 const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
 function fit(){ const k = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`; }
 addEventListener('resize', fit); fit();
@@ -810,6 +810,7 @@ function demoRun(){
   }, 40000);
 }
 if (demo) demoRun();
+else if (!/^https?:/.test(url)) { B.render({}); const n = document.createElement('div'); n.className = 'bn on'; n.innerHTML = '<small>Screen not connected yet</small><b style="font-size:46px">Missing the scores link</b><span style="font-size:22px">Open this page using the link from the publisher\u2019s \u201cLink for OptiSigns\u201d box (it ends in ?data=\u2026)</span>'; stage.appendChild(n); }
 else { poll(true); setInterval(() => poll(false), POLL_SECONDS*1000); }
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 's') B.fly(Math.random()<.5); if (k === 'r') B.trot(); if (k === 'm') B.play('random'); });
 }
