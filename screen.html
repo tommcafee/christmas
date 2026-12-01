@@ -432,12 +432,13 @@ function snowmanSVG(scarf,ball){
    <g class="hat"><rect x="-24" y="-147" width="48" height="7" rx="3" fill="#161616"/><rect x="-15" y="-180" width="30" height="35" rx="2" fill="#161616"/><rect x="-15" y="-156" width="30" height="7" fill="${scarf}"/><circle cx="9" cy="-152" r="4" fill="#35c97f"/><circle cx="12" cy="-156" r="3" fill="#d61f33"/></g>
    ${ball?'<circle cx="-54" cy="-50" r="11" fill="#fff"/>':''}</svg>`;
 }
-const CAR=`<svg viewBox="0 -60 300 170" width="300" height="170" overflow="visible">
+const carSVG=drv=>`<svg viewBox="0 -60 300 170" width="300" height="170" overflow="visible">
   <ellipse cx="150" cy="104" rx="140" ry="9" fill="#000" opacity=".25"/>
   <g><path d="M100 4 L148 -52 L196 4Z" fill="#1b6b43"/><path d="M110 -8 L148 -52 L186 -8Z" fill="#23864f"/><circle cx="148" cy="-55" r="5" fill="#ffd76a"/><circle cx="132" cy="-14" r="3.5" fill="#ff4d5e"/><circle cx="160" cy="-26" r="3.5" fill="#6fb6ff"/><circle cx="168" cy="-8" r="3.5" fill="#ffd76a"/>
    <rect x="142" y="4" width="12" height="10" fill="#5a3a22"/><path d="M96 14 Q148 2 204 14" stroke="#e2c79a" stroke-width="3" fill="none"/></g>
   <path d="M18 88 Q14 62 40 58 L86 54 Q108 18 140 14 L196 14 Q224 16 244 52 L274 58 Q292 64 290 88 Z" fill="#c8102e"/>
   <path d="M96 54 Q114 24 140 22 L162 22 L162 54Z M172 22 L194 22 Q216 24 232 54 L172 54Z" fill="#bfe4ff"/>
+  ${drv?`<defs><clipPath id="carwin"><path d="M172 22 L194 22 Q216 24 232 54 L172 54Z"/></clipPath></defs><g clip-path="url(#carwin)"><g transform="translate(196 70) scale(.8)">${elfG('sit')}</g><circle cx="218" cy="50" r="9" fill="none" stroke="#222" stroke-width="3"/></g><path d="M172 22 L194 22 Q216 24 232 54 L172 54Z" fill="#fff" opacity=".12"/>`:''}
   <path d="M96 54 Q114 24 140 22 L150 22 L118 54Z" fill="#fff" opacity=".35"/>
   <rect x="18" y="66" width="272" height="7" fill="#fff" opacity=".9"/>
   <text x="150" y="88" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="20" fill="#fff" letter-spacing="1">Clarify</text>
@@ -518,7 +519,6 @@ function installMoments(X){
     elf.animate([{transform:b+' scale(.2)',opacity:0},{transform:b+' scale(1.15)',opacity:1,offset:.6},{transform:b,opacity:1}],{duration:450,easing:'ease-out'}).onfinish=()=>{
       elf.style.opacity=1;if(sp.kf&&cur===sp)idle=elf.animate(sp.kf(b),{duration:sp.dur,iterations:Infinity,direction:sp.alt?'alternate':'normal',easing:'ease-in-out'});};
     elf.style.opacity=1;
-    if(Math.random()<.35)setTimeout(()=>say(['Shh!','Hee hee!','You can’t see me!','*tiptoes*'][Math.floor(Math.random()*4)],sp.x+30,Math.max(40,sp.y-170),1500,30),900);
   }
   function hideElf(){if(cur){const q=stagePt(elf,.5,.5);burst(q.x,q.y,18,['#ffffff','#ffd76a','#4be39a'])}if(idle){idle.cancel();idle=null}elf.style.opacity=0;cur=null}
   function sneak(){if(away)return;hideElf();setTimeout(()=>{if(!away)place()},700)}
@@ -548,7 +548,7 @@ function installMoments(X){
   };
 
   M.car=async()=>{
-    const W=300,H=170,Y=1034,car=make('mid',CAR,W,H,'car');
+    const drv=elfHook.borrow(),W=300,H=170,Y=1034,car=make('mid',carSVG(drv),W,H,'car');
     const tr=document.createElementNS('http://www.w3.org/2000/svg','svg');tr.setAttribute('viewBox','0 0 1920 1080');tr.setAttribute('class','lay');tr.style.opacity=0;
     tr.innerHTML=`<path d="M-20 1040 L700 1040 Q780 1030 840 1046 M-20 1050 L700 1050 Q790 1042 850 1056" stroke="#9fb3c8" stroke-width="6" fill="none" stroke-dasharray="10 6" opacity=".7"/><ellipse cx="900" cy="1048" rx="110" ry="14" stroke="#9fb3c8" stroke-width="6" fill="none" stroke-dasharray="10 6" opacity=".6"/>`;
     R.mid.insertBefore(tr,R.mid.firstChild);
@@ -563,7 +563,7 @@ function installMoments(X){
     say('Beep beep!',1010,800,1500,46);await new Promise(r=>setTimeout(r,1300));
     sp.n=6;sp.fx=.12;sp.vx=[-8,-2];
     await go(car,[{transform:P(900,Y,W,H,'rotate(-3deg)')},{transform:P(2250,Y,W,H,'rotate(0deg)')}],{duration:1500,easing:'cubic-bezier(.6,0,.9,.6)'});
-    emit.delete(sp);car.remove();
+    emit.delete(sp);car.remove();if(drv)elfHook.release();
     await go(tr,[{opacity:1},{opacity:0}],{duration:5000,delay:2000});tr.remove();
   };
 
@@ -748,7 +748,7 @@ function create(root,o={}){
   /* ---------- sleigh flights ---------- */
   function fly(front,dir){
     return new Promise(res=>{
-      const el=document.createElement('div');el.className='sleigh '+(front?'front':'back');const withElf=(front||Math.random()<.5)&&elfHook.borrow();el.innerHTML=sleighSVG(withElf,front&&withElf&&(dir||1)>0?'Wait for meee!':'');
+      const el=document.createElement('div');el.className='sleigh '+(front?'front':'back');const withElf=(front||Math.random()<.5)&&elfHook.borrow();el.innerHTML=sleighSVG(withElf,'');
       (front?R.front:R.back).appendChild(el);
       const s=front?1.05:.4, d=dir||(Math.random()<.5?1:-1), w=700*s;
       const y0=front?560:200+Math.random()*120;
@@ -768,7 +768,7 @@ function create(root,o={}){
       const nm=String(t.n),fs=nm.length>18?50:nm.length>13?60:70;
       el.innerHTML=`<div class="tow"><small></small><b style="font-size:${fs}px"></b><span></span></div>
         <svg class="ropes" width="${BW+120}" height="230" style="position:absolute;left:0;top:0;overflow:visible"><path d="M${BW-6} 62 Q${BW+60} 90 ${BW+112} 150 M${BW-6} 168 Q${BW+60} 170 ${BW+112} 158" stroke="#ffd76a" stroke-width="3" fill="none"/></svg>
-        <div style="position:absolute;left:${BW+40}px;top:0">${sleighSVG(withElf,withElf?'Hold on!':'')}</div>`;
+        <div style="position:absolute;left:${BW+40}px;top:0">${sleighSVG(withElf,'')}</div>`;
       const tw=el.querySelector('.tow');tw.children[0].textContent=t.k;tw.children[1].textContent=nm;tw.children[2].textContent=t.s||'';
       R.front.appendChild(el);
       const sc=.95,w=(BW+SW+40)*sc,y0=360,kf=[];
