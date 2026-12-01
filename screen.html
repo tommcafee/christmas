@@ -225,7 +225,7 @@ function prepare(data){
   was.forEach((w,i)=>{w.p.pzone=zoneByRank(i+1,w.pts,S)});
   const bk=BOOK[S.bookings]||BOOK.opps;people.forEach(p=>{p.bk=bk.reduce((a,i)=>a+p.c[i],0)});
   const bookers=people.slice().sort((a,b)=>b.bk-a.bk||b.pts-a.pts||a.name.localeCompare(b.name));
-  const star=people[0]&&people[0].pts>0?people[0]:null;
+  const star=people[0]&&people[0].zone!=='off'?people[0]:null;
   return {S,people,bookers,star,n:(data&&data.n)||0,label:(data&&data.label)||'',at:(data&&data.publishedAt)||null};
 }
 function feedOf(M){
@@ -614,7 +614,7 @@ function create(root,o={}){
     const st=R.scene.querySelector('[data-st=star]');
     if(st){st.setAttribute('fill',star?'#ffd76a':'#5a6576');R.scene.querySelector('[data-st=glow]').setAttribute('opacity',star?1:0);R.scene.querySelector('[data-st=rays]').setAttribute('opacity',star?1:0)}
     R.sp.innerHTML='';const sb=document.createElement('b'),ss=document.createElement('span');
-    if(star){sb.textContent=star.name;ss.textContent=`Star of the Tree · ${star.pts} points`}else{sb.textContent='Star up for grabs';ss.textContent='Top scorer takes the star'}
+    if(star){sb.textContent=star.name;ss.textContent=`Star of the Tree · ${star.pts} points`}else{sb.textContent='Star up for grabs';ss.textContent='First to light up takes the star'}
     R.sp.append(sb,ss);
     // headings
     R.title.innerHTML='';const t=String(S.title||'');const ix=t.toLowerCase().lastIndexOf('tree');
