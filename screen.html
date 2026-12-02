@@ -207,11 +207,13 @@
 .tb .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
 
-/* smooth scrolling leaderboard */
+/* smooth scrolling leaderboard: compositor-only (no masks or repaints while moving) */
 .tb .lbcard{display:flex;flex-direction:column;min-height:0}
-.tb .lbw{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent)}
-.tb ol.lb.scroll{animation:lbs var(--d,40s) linear infinite}
-@keyframes lbs{0%,7%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.tb .lbw{flex:1;min-height:0;overflow:hidden;position:relative;contain:strict}
+.tb .lbw::before,.tb .lbw::after{content:"";position:absolute;left:0;right:0;height:28px;z-index:2;pointer-events:none}
+.tb .lbw::before{top:0;background:linear-gradient(rgb(9,20,35),rgba(9,20,35,0))}
+.tb .lbw::after{bottom:0;background:linear-gradient(rgba(9,20,35,0),rgb(9,20,35))}
+.tb .lbw ol.lb{will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;transition:none}
 </style>
 </head>
 <body>
@@ -728,7 +730,7 @@ function installMoments(X){
 /* ---------- board object ---------- */
 function create(root,o={}){
   const lite=!!o.lite;const R=build(root);drawSky(R);if(lite)root.classList.add('lite');
-  const els={};let M=prepare(null),page=0,shownPrizes=-1,heavy=false,busy=false;
+  const els={};let lbAnim=null,M=prepare(null),page=0,shownPrizes=-1,heavy=false,busy=false;
   const big=Array.from({length:14},()=>({x:Math.random()*1920,y:Math.random()*1080,s:7+Math.random()*9,v:.35+Math.random()*.4,a:Math.random()*6,va:(Math.random()-.5)*.02})),flakes=[],parts=[];for(let i=0;i<240;i++)flakes.push({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.6+.8,v:Math.random()*.8+.4,w:Math.random()*6});
   const elfHook={borrow:()=>false,release:()=>{}};
   const flying=new Set(),emit=new Set(),storm={on:false,wind:0};
@@ -788,14 +790,17 @@ function create(root,o={}){
   }
   function drawBoard(){
     const ppl=M.bookers;R.lbh.textContent='Top baubles';R.lbp.textContent='';
-    R.lb.classList.remove('scroll');R.lb.style.removeProperty('--d');R.lb.innerHTML='';
+    if(lbAnim){lbAnim.cancel();lbAnim=null}R.lb.innerHTML='';
     if(!ppl.length){R.lb.innerHTML='<li class="empty" style="display:block">The tree is waiting for its first baubles.</li>';return}
     const row=(p,i)=>{const li=document.createElement('li');li.className='m'+(i+1);
       li.innerHTML=`<span class="rk">${i+1}</span><span class="dot ${p.zone}"></span><span class="lbn"></span><span class="sc">${p.bk}<small> booked</small></span>`;
       const ln=li.querySelector('.lbn');ln.textContent=p.name;if(M.star&&p.id===M.star.id)ln.insertAdjacentHTML('afterbegin',HAT);return li};
     ppl.forEach((p,i)=>R.lb.appendChild(row(p,i)));
     requestAnimationFrame(()=>{if(R.lb.scrollHeight>R.lbw.clientHeight+4){ppl.forEach((p,i)=>{const li=row(p,i);li.setAttribute('aria-hidden','true');R.lb.appendChild(li)});
-      R.lb.style.setProperty('--d',(ppl.length*2.4)+'s');R.lb.classList.add('scroll')}});
+      const h=R.lb.children[ppl.length].offsetTop-R.lb.children[0].offsetTop;
+      if(o.lbstep){const n=ppl.length,rh=h/n,kf=[];for(let i=0;i<n;i++){kf.push({transform:`translate3d(0,${-i*rh}px,0)`,offset:i/n});kf.push({transform:`translate3d(0,${-i*rh}px,0)`,offset:(i+.78)/n,easing:'cubic-bezier(.45,0,.25,1)'})}kf.push({transform:`translate3d(0,${-h}px,0)`,offset:1});
+        lbAnim=R.lb.animate(kf,{duration:n*2600,iterations:Infinity})}
+      else lbAnim=R.lb.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,0,0)',offset:.06},{transform:`translate3d(0,${-h}px,0)`}],{duration:ppl.length*2200,iterations:Infinity,easing:'linear'})}});
   }
   function clock(){
     const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),xm=new Date(now.getFullYear(),11,25),d=Math.round((xm-t0)/864e5);
@@ -912,7 +917,7 @@ const POLL_SECONDS = 30;
 /* ============================================ */
 const q = new URLSearchParams(location.search);
 const url = q.get('data') || DATA_URL, demo = q.has('demo');
-const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: !new URLSearchParams(location.search).has('full') });
+const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: !new URLSearchParams(location.search).has('full'), lbstep: new URLSearchParams(location.search).has('step') });
 const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
 function fit(){
   const de = document.documentElement, vv = window.visualViewport;
