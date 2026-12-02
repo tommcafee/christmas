@@ -206,6 +206,12 @@
 
 .tb .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+
+/* smooth scrolling leaderboard */
+.tb .lbcard{display:flex;flex-direction:column;min-height:0}
+.tb .lbw{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent)}
+.tb ol.lb.scroll{animation:lbs var(--d,40s) linear infinite}
+@keyframes lbs{0%,7%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 </style>
 </head>
 <body>
@@ -411,7 +417,7 @@ function build(root){
   <div class="lay z5" data-r="mid"></div>
   <section class="panel pl">
     <div class="card tinselTop"><h1 data-r="title"></h1><div class="sub" data-r="sub"></div><div class="clock"><i></i><span data-r="clock"></span></div>${HOLLY}</div>
-    <div class="card" style="flex:1"><h2><span data-r="lbh">Top of the tree</span><small data-r="lbp"></small></h2><ol class="lb" data-r="lb"></ol></div>
+    <div class="card lbcard" style="flex:1"><h2><span data-r="lbh">Top baubles</span><small data-r="lbp"></small></h2><div class="lbw" data-r="lbw"><ol class="lb" data-r="lb"></ol></div></div>
     <div class="card joke"><h2>Cracker joke</h2><div class="jq" data-r="jq"></div><div class="ja" data-r="ja"></div></div>
     <div class="card"><div class="zones">
       <div class="zg"><b data-r="zGold">0</b><span>Gold baubles</span></div>
@@ -781,15 +787,15 @@ function create(root,o={}){
     return {M,feed:fd};
   }
   function drawBoard(){
-    const ppl=M.bookers,per=10,pages=Math.max(1,Math.ceil(ppl.length/per));if(page>=pages)page=0;
-    const lab={opps:'opportunities',leads:'leads',both:'leads and opportunities'}[M.S.bookings]||'opportunities';
-    R.lbh.textContent=page?'More baubles':'Top baubles';R.lbp.textContent=pages>1?`${page*per+1}–${Math.min(ppl.length,page*per+per)} of ${ppl.length}`:'';
-    R.lb.innerHTML='';
+    const ppl=M.bookers;R.lbh.textContent='Top baubles';R.lbp.textContent='';
+    R.lb.classList.remove('scroll');R.lb.style.removeProperty('--d');R.lb.innerHTML='';
     if(!ppl.length){R.lb.innerHTML='<li class="empty" style="display:block">The tree is waiting for its first baubles.</li>';return}
-    let r=0,last=null;ppl.forEach((p,i)=>{if(p.bk!==last){r=i+1;last=p.bk}p.brank=r});
-    ppl.slice(page*per,page*per+per).forEach(p=>{const li=document.createElement('li');li.className='m'+p.brank;
-      li.innerHTML=`<span class="rk">${p.bk>0?p.brank:'–'}</span><span class="dot ${p.zone}"></span><span class="lbn"></span><span class="sc">${p.bk}<small> booked</small></span>`;
-      const ln=li.querySelector('.lbn');ln.textContent=p.name;if(p.brank===1&&p.bk>0)ln.insertAdjacentHTML('afterbegin',HAT);R.lb.appendChild(li)});
+    const row=(p,i)=>{const li=document.createElement('li');li.className='m'+(i+1);
+      li.innerHTML=`<span class="rk">${i+1}</span><span class="dot ${p.zone}"></span><span class="lbn"></span><span class="sc">${p.bk}<small> booked</small></span>`;
+      const ln=li.querySelector('.lbn');ln.textContent=p.name;if(M.star&&p.id===M.star.id)ln.insertAdjacentHTML('afterbegin',HAT);return li};
+    ppl.forEach((p,i)=>R.lb.appendChild(row(p,i)));
+    requestAnimationFrame(()=>{if(R.lb.scrollHeight>R.lbw.clientHeight+4){ppl.forEach((p,i)=>{const li=row(p,i);li.setAttribute('aria-hidden','true');R.lb.appendChild(li)});
+      R.lb.style.setProperty('--d',(ppl.length*2.4)+'s');R.lb.classList.add('scroll')}});
   }
   function clock(){
     const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),xm=new Date(now.getFullYear(),11,25),d=Math.round((xm-t0)/864e5);
@@ -798,7 +804,7 @@ function create(root,o={}){
   let ji=Math.floor(Math.random()*JOKES.length);
   function joke(){const [qq,aa]=JOKES[ji%JOKES.length];ji++;R.jq.textContent=qq;R.ja.textContent=aa;R.jq.parentElement.classList.remove('show','snap');void R.jq.offsetWidth;R.jq.parentElement.classList.add('snap');setTimeout(()=>R.jq.parentElement.classList.add('show'),6000)}
   joke();setInterval(joke,18000);
-  setInterval(()=>{const pages=Math.ceil(M.bookers.length/10);if(pages>1&&!busy){R.lb.classList.add('fade');setTimeout(()=>{page=(page+1)%pages;drawBoard();R.lb.classList.remove('fade')},500)}clock()},9000);
+  setInterval(clock,60000);
 
   /* ---------- canvas fx: snow, sparkles, fireworks ---------- */
   const cv=R.fx,cx=cv.getContext('2d');
