@@ -36,7 +36,7 @@
 .tb .b{position:absolute;left:0;top:0;transition:transform 1.4s cubic-bezier(.3,1.2,.4,1),opacity .6s;will-change:transform}
 .tb .orb{border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b1a12;position:relative;transition:background .8s,box-shadow .8s,color .8s;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .tb .orb::before{content:"";position:absolute;left:50%;top:-7px;width:30%;height:8px;transform:translateX(-50%);background:linear-gradient(#e9c46a,#a77a12);border-radius:2px}
-.tb .nm{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:600;color:var(--ink);text-shadow:0 1px 3px #000,0 0 6px #000}
+.tb .nm{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-weight:600;color:var(--ink);text-shadow:0 1px 3px #000,0 0 6px #000}
 .tb .b.off .orb{background:radial-gradient(circle at 35% 30%,#6a7586,var(--off) 60%,#232a34);color:#d3dbe6;box-shadow:inset 0 -3px 6px rgba(0,0,0,.4)}
 .tb .b.green .orb{background:radial-gradient(circle at 35% 30%,var(--green2),var(--green) 55%,#1c9a5e);box-shadow:0 0 18px 4px rgba(75,227,154,.55)}
 .tb .b.red .orb{background:radial-gradient(circle at 35% 30%,#ffc2c8,#e0313f 55%,#8e1220);color:#fff;box-shadow:0 0 18px 4px rgba(224,49,63,.55)}
@@ -191,7 +191,9 @@
 @keyframes flutter{0%{transform:skewY(1.5deg) scaleY(.98)}50%{transform:skewY(-1deg)}100%{transform:skewY(2deg) scaleY(1.02)}}
 
 /* lite mode for low-power players: fewer filters and looping animations */
-.tb.lite .tw,.tb.lite .aur,.tb.lite .b.gold .orb,.tb.lite .stspin,.tb.lite .tinsel i{animation:none!important}
+.tb.lite .tw,.tb.lite .aur,.tb.lite .b.gold .orb,.tb.lite .stspin,.tb.lite .tinsel i,.tb.lite .gl,.tb.lite .swing,.tb.lite .b.hot .orb::after{animation:none!important}
+.tb.lite .b{will-change:auto}
+.tb.lite svg.lay{shape-rendering:auto}
 .tb.lite .card::after,.tb.lite .holly,.tb.lite .sleigh.back,.tb.lite .sleigh.front{filter:none!important}
 .tb.lite .card{background:rgba(9,20,35,.97)}
 /* Pip the elf */
@@ -508,7 +510,7 @@ function layoutBand(n,[y0,y1]){
       const rp=[];let left=n;
       for(let i=rows-1;i>=0&&left>0;i--){let k=Math.min(caps[i]||1,Math.ceil(left/(i+1)));if(i===0)k=left;left-=k;
         const avail=2*(hw(ys[i])-d*.6),sp=Math.min(avail/k,d*2.4);rp[i]=[];
-        for(let j=0;j<k;j++)rp[i].push({x:APX+(j-(k-1)/2)*sp,y:ys[i]-d*.2})}
+        for(let j=0;j<k;j++)rp[i].push({x:APX+(j-(k-1)/2)*sp,y:ys[i]-d*.2,sp})}
       return{d,pos:rp.filter(Boolean).flat()};
     }
   }
@@ -749,7 +751,7 @@ function create(root,o={}){
         if(!el){el=document.createElement('div');el.className='b';el.innerHTML='<div class="orb"></div><div class="nm"></div>';R.baubles.appendChild(el);els[p.id]=el;el.style.transform=`translate(${APX-d/2}px,1100px)`}
         const q=pos[i],o=el.firstChild,nm=el.lastChild,was=el.dataset.z;
         o.style.width=o.style.height=d+'px';o.style.fontSize=Math.round(d*(p.pts>=100?.36:.44))+'px';o.textContent=p.pts;
-        nm.textContent=p.short;nm.style.fontSize=Math.max(12,Math.round(d*.34))+'px';nm.style.top=(d+3)+'px';
+        nm.textContent=p.short;nm.style.fontSize=Math.max(11,Math.min(Math.round(d*.34),Math.floor((q.sp-4)/(Math.max(4,p.short.length)*.56))))+'px';nm.style.top=(d+3)+'px';nm.style.maxWidth=Math.max(d,Math.floor(q.sp-4))+'px';
         const hot=p.ppts!=null&&p.pts-p.ppts>=25;
         el.className='b '+p.zone+(hot?' hot':'')+(opts.pop&&was&&was!==p.zone?' pop':'');el.dataset.z=p.zone;
         el.style.opacity=1;el.style.transform=`translate(${q.x-d/2}px,${q.y-d/2}px)`;
@@ -812,7 +814,7 @@ function create(root,o={}){
   setInterval(clock,60000);
 
   /* ---------- canvas fx: snow, sparkles, fireworks ---------- */
-  const cv=R.fx,cx=cv.getContext('2d');
+  const cv=R.fx;cv.style.width='1920px';cv.style.height='1080px';if(lite){cv.width=960;cv.height=540}const cx=cv.getContext('2d');if(lite)cx.scale(.5,.5);
   function stagePt(el,fx,fy){const r=el.getBoundingClientRect(),s=root.getBoundingClientRect(),k=s.width/1920;return {x:(r.left-s.left+r.width*fx)/k,y:(r.top-s.top+r.height*fy)/k}}
   function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
   function frame(){
