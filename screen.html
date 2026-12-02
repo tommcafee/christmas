@@ -216,6 +216,53 @@
 .tb .lbw::before{top:0;background:linear-gradient(rgb(9,20,35),rgba(9,20,35,0))}
 .tb .lbw::after{bottom:0;background:linear-gradient(rgba(9,20,35,0),rgb(9,20,35))}
 .tb .lbw ol.lb{will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;transition:none}
+
+/* walking Santa */
+.tb .santa-w .sbody{transform-box:fill-box;transform-origin:50% 100%;animation:sbob 1.1s ease-in-out infinite alternate}
+@keyframes sbob{0%{transform:rotate(-2.2deg)}50%{transform:translateY(-5px) rotate(0)}100%{transform:rotate(2.2deg)}}
+.tb .santa-w .legL{animation:sstep 1.1s ease-in-out infinite alternate}
+.tb .santa-w .legR{animation:sstep 1.1s ease-in-out infinite alternate-reverse}
+@keyframes sstep{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.tb .santa-w .armL,.tb .santa-w .armR{transform-box:fill-box;transform-origin:50% 8%}
+.tb .santa-w .armL{animation:sarm 1.1s ease-in-out infinite alternate}
+.tb .santa-w .armR{animation:sarm 1.1s ease-in-out infinite alternate-reverse}
+@keyframes sarm{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.tb .santa-w.stop .sbody,.tb .santa-w.stop .legL,.tb .santa-w.stop .legR,.tb .santa-w.stop .armL{animation-play-state:paused}
+.tb .santa-w.stop .legL,.tb .santa-w.stop .legR{transform:none}
+.tb .santa-w.stop .armR{animation:swave .45s ease-in-out infinite alternate;transform-origin:15% 8%}
+@keyframes swave{from{transform:rotate(-150deg)}to{transform:rotate(-120deg)}}
+
+/* Santa poses */
+.tb .santa-w .legL,.tb .santa-w .legR{transform-box:fill-box;transform-origin:50% 0}
+.tb .santa-w.climb .armL{animation:sclL .55s ease-in-out infinite alternate}
+.tb .santa-w.climb .armR{animation:sclR .55s ease-in-out infinite alternate-reverse}
+@keyframes sclL{from{transform:rotate(150deg)}to{transform:rotate(185deg)}}
+@keyframes sclR{from{transform:rotate(-150deg)}to{transform:rotate(-185deg)}}
+.tb .santa-w.climb .legL,.tb .santa-w.climb .legR{animation-duration:.55s}
+.tb .santa-w.climb .sbody{animation:none}
+.tb .santa-w.fall .legL{animation:skick .2s ease-in-out infinite alternate}
+.tb .santa-w.fall .legR{animation:skick .2s ease-in-out infinite alternate-reverse}
+@keyframes skick{from{transform:rotate(-30deg)}to{transform:rotate(25deg)}}
+.tb .santa-w.fall .armL{animation:sflL .18s ease-in-out infinite alternate}
+.tb .santa-w.fall .armR{animation:sflR .18s ease-in-out infinite alternate-reverse}
+@keyframes sflL{from{transform:rotate(100deg)}to{transform:rotate(160deg)}}
+@keyframes sflR{from{transform:rotate(-100deg)}to{transform:rotate(-160deg)}}
+.tb .santa-w.fall .sbody{animation:none}
+.tb .santa-w.dance .sbody{animation:sjig .28s ease-in-out infinite alternate}
+@keyframes sjig{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-8px)}}
+.tb .santa-w.dance .armL{animation:sflL .28s ease-in-out infinite alternate}
+.tb .santa-w.dance .armR{animation:sflR .28s ease-in-out infinite alternate}
+.tb .santa-w.dance .legL{animation:sstep .28s ease-in-out infinite alternate}
+.tb .santa-w.dance .legR{animation:sstep .28s ease-in-out infinite alternate-reverse}
+.tb .santa-w.angel .sbody,.tb .santa-w.angel .legL,.tb .santa-w.angel .legR{animation:none}
+.tb .santa-w.angel .armL{animation:sangL .5s ease-in-out infinite alternate}
+.tb .santa-w.angel .armR{animation:sangR .5s ease-in-out infinite alternate}
+@keyframes sangL{from{transform:rotate(30deg)}to{transform:rotate(120deg)}}
+@keyframes sangR{from{transform:rotate(-30deg)}to{transform:rotate(-120deg)}}
+.tb .slegs .kickL,.tb .slegs .kickR{transform-box:fill-box;transform-origin:50% 100%}
+.tb .slegs .kickL{animation:skick2 .22s ease-in-out infinite alternate}
+.tb .slegs .kickR{animation:skick2 .22s ease-in-out infinite alternate-reverse}
+@keyframes skick2{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 </style>
 </head>
 <body>
@@ -280,7 +327,9 @@ function deer(x,y,rud,dl){
 }
 /* ---------- Pip the elf (an original character) ---------- */
 /* ---------- shared gradients for the detailed elf and car ---------- */
+let FACE='';
 const RDEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <clipPath id="pe-faceclip"><circle cx="0" cy="-35.5" r="12.8"/></clipPath>
  <radialGradient id="pe-skin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe9d4"/><stop offset=".55" stop-color="#f6c39c"/><stop offset="1" stop-color="#d48c66"/></radialGradient>
  <radialGradient id="pe-felt" cx="35%" cy="25%" r="90%"><stop offset="0" stop-color="#47d17d"/><stop offset=".45" stop-color="#1f9150"/><stop offset="1" stop-color="#0c4f2b"/></radialGradient>
  <radialGradient id="pe-hat" cx="30%" cy="30%" r="90%"><stop offset="0" stop-color="#3fc673"/><stop offset=".6" stop-color="#1a7d45"/><stop offset="1" stop-color="#0a4325"/></radialGradient>
@@ -316,6 +365,7 @@ function elfG(pose){
    <path d="M-11.5 -40 Q-19 -47 -25 -47 Q-20 -40 -12 -31Z" fill="url(#pe-skin)"/><path d="M-12.5 -38.5 Q-18 -43.5 -21.5 -44.5 Q-18 -39 -12.5 -33.5Z" fill="#e98f7b" opacity=".55"/>
    <path d="M11.5 -40 Q19 -47 25 -47 Q20 -40 12 -31Z" fill="url(#pe-skin)"/><path d="M12.5 -38.5 Q18 -43.5 21.5 -44.5 Q18 -39 12.5 -33.5Z" fill="#e98f7b" opacity=".55"/>
    <path d="M-12.5 -40 Q-14 -33 -10 -29 L-9 -40Z M12.5 -40 Q14 -33 10 -29 L9 -40Z" fill="#8a4a24"/>
+${FACE?`<circle cx="0" cy="-35.5" r="13.4" fill="#e9b893"/><image href="${FACE}" x="-13.6" y="-49" width="27.2" height="27.2" clip-path="url(#pe-faceclip)" preserveAspectRatio="xMidYMid slice"/>`:`
    <circle cx="0" cy="-35.5" r="12.8" fill="url(#pe-skin)"/>
    <path d="M-12 -40 Q-6 -45 0 -43 Q6 -45 12 -40 Q8 -42 4 -40 Q0 -41 -4 -40 Q-8 -42 -12 -40Z" fill="#9a5530"/>
    <circle cx="-7.6" cy="-31.2" r="4" fill="url(#pe-blush)"/><circle cx="7.6" cy="-31.2" r="4" fill="url(#pe-blush)"/>
@@ -326,6 +376,7 @@ function elfG(pose){
     <path d="M-7.6 -38.6 q3 -2.8 6 0 M1.6 -38.6 q3 -2.8 6 0" stroke="#3b220f" stroke-width=".9" fill="none"/></g>
    <ellipse cx="0" cy="-32.6" rx="2" ry="1.6" fill="#ec9f79"/><circle cx="-.6" cy="-33.2" r=".6" fill="#fff" opacity=".7"/>
    <path d="M-4.6 -29.4 Q0 -25.2 4.6 -29.4 Q0 -27.6 -4.6 -29.4Z" fill="#a3302a"/><path d="M-2 -27.4 Q0 -26.6 2 -27.4" stroke="#ff9a9a" stroke-width=".8" fill="none"/>
+`}
    <path d="M-14 -45 Q-11 -62 2 -68 Q12 -73 20 -68 Q27 -63 24 -55 Q21 -61 15 -60 Q9 -57 13 -45Z" fill="url(#pe-hat)"/>
    <path d="M2 -66 Q12 -70 19 -66" stroke="#5fe09a" stroke-width="1" fill="none" opacity=".5"/><path d="M-6 -50 Q-2 -60 6 -63" stroke="#0a3d21" stroke-width=".9" fill="none" stroke-dasharray="1.6 1.6" opacity=".7"/>
    ${[-13,-9.5,-6,-2.4,1.2,4.8,8.4,12,15].map((x,i)=>`<circle cx="${x}" cy="${-45.5+Math.abs(x)*.05+(i%2?.6:-.4)}" r="3.4" fill="url(#pe-fur)"/>`).join('')}
@@ -337,9 +388,10 @@ function elfG(pose){
    <circle cx="0" cy="-16" r="1.2" fill="url(#pe-gold)"/><circle cx="0" cy="-20" r="1.2" fill="url(#pe-gold)"/>
    ${[-10,-5,0,5,10].map(x=>`<path d="M${x-3.6} -24.6 Q${x} -16.6 ${x+3.6} -24.6Z" fill="url(#pe-gold)"/>`).join('')}`;
   const shadow=w=>`<ellipse cx="0" cy="${w}" rx="16" ry="3.4" fill="url(#pe-shadow)"/>`;
-  if(pose==='hang')return `<g class="kick">${leg(-4.6,8,22)}${leg(4.6,-10,21)}</g>${arm(-9,-20,172,30)}${arm(9,-20,188,30)}${body}${head}`;
-  if(pose==='sit')return `<g class="swingleg">${leg(-4.6,-6,22)}${leg(4.6,8,21)}</g>${arm(-10,-20,22,17)}${arm(10,-20,-22,17)}${body}${head}`;
-  return `${shadow(1)}<g transform="translate(0 -26)">${leg(-4.6,2,24)}${leg(4.6,-2,24)}${arm(-10,-20,142,17)}${arm(10,-20,-16,17)}${body}${head}</g>`;
+  const hd=FACE?`<g transform="translate(0 -23) scale(1.6) translate(0 23)">${head}</g>`:head;
+  if(pose==='hang')return `<g class="kick">${leg(-4.6,8,22)}${leg(4.6,-10,21)}</g>${arm(-9,-20,172,30)}${arm(9,-20,188,30)}${body}${hd}`;
+  if(pose==='sit')return `<g class="swingleg">${leg(-4.6,-6,22)}${leg(4.6,8,21)}</g>${arm(-10,-20,22,17)}${arm(10,-20,-22,17)}${body}${hd}`;
+  return `${shadow(1)}<g transform="translate(0 -26)">${leg(-4.6,2,24)}${leg(4.6,-2,24)}${arm(-10,-20,142,17)}${arm(10,-20,-16,17)}${body}${hd}</g>`;
 }
 const elfSVG=pose=>`<svg viewBox="-32 -84 64 116" width="80" height="145" overflow="visible">${elfG(pose)}</svg>`;
 
@@ -379,6 +431,62 @@ const carSVG=drv=>`<svg viewBox="0 -64 340 190" width="340" height="190" overflo
   <path d="M120 20 Q130 10 150 12 Q170 8 190 12 Q215 9 240 18 L240 22 L120 22Z" fill="url(#car-snow)"/>
   <circle cx="340" cy="82" r="7" fill="#ff2a2a"/><circle cx="340" cy="82" r="15" fill="#ff2a2a" opacity=".3" class="nose"/><circle cx="338" cy="80" r="2" fill="#fff" opacity=".7"/>
   </svg>`;
+
+/* ---------- Santa (face from settings, blended with a soft mask, beard and hat) ---------- */
+function santaSVG(){
+  const fur=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#pe-fur)"/>`;
+  const furRow=(pts,r)=>pts.map(([x,y],i)=>fur(x,y,r+(i%3?0:1.2))).join('');
+  const face=FACE?`<ellipse cx="0" cy="-250" rx="44" ry="50" fill="#d99a7c"/><image href="${FACE}" x="-52" y="-304" width="104" height="104" mask="url(#sa-mask)" preserveAspectRatio="xMidYMid slice"/>
+     <ellipse cx="-36" cy="-236" rx="12" ry="16" fill="#e07a6a" opacity=".16"/><ellipse cx="36" cy="-236" rx="12" ry="16" fill="#e07a6a" opacity=".16"/>`
+   :`<ellipse cx="0" cy="-250" rx="38" ry="42" fill="url(#pe-skin)"/><circle cx="-13" cy="-258" r="4" fill="#2a1a10"/><circle cx="13" cy="-258" r="4" fill="#2a1a10"/><circle cx="-11.6" cy="-259.4" r="1.3" fill="#fff"/><circle cx="14.4" cy="-259.4" r="1.3" fill="#fff"/><circle cx="-20" cy="-242" r="7" fill="url(#pe-blush)"/><circle cx="20" cy="-242" r="7" fill="url(#pe-blush)"/><ellipse cx="0" cy="-245" rx="6" ry="5" fill="#ec9f79"/><path d="M-20 -232 Q-8 -240 0 -233 Q8 -240 20 -232 Q10 -226 0 -229 Q-10 -226 -20 -232Z" fill="url(#pe-fur)"/>`;
+  const leg=(cls,s)=>`<g class="${cls}"><path d="M${s*12} -50 L${s*46} -50 L${s*44} -14 L${s*14} -14Z" fill="url(#sa-coat)"/><path d="M${s*30} -48 q${s*-4} 16 0 32" stroke="#6e0613" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M${s*50} -16 L${s*8} -16 L${s*6} -2 Q${s*6} 4 ${s*14} 4 L${s*62} 4 Q${s*70} 4 ${s*66} -4 Q${s*60} -11 ${s*50} -10Z" fill="url(#sa-boot)"/><path d="M${s*16} -12 Q${s*36} -16 ${s*58} -8" stroke="#7d7d7d" stroke-width="2.5" fill="none" opacity=".7"/><rect x="${s>0?6:-50}" y="-23" width="44" height="9" rx="4.5" fill="url(#pe-fur)"/></g>`;
+  const arm=(cls,s)=>`<g class="${cls}"><path d="M${s*70} -194 Q${s*106} -172 ${s*110} -110 L${s*84} -104 Q${s*82} -150 ${s*60} -172Z" fill="url(#sa-coat)"/><path d="M${s*82} -170 q${s*12} 24 ${s*12} 52" stroke="#6e0613" stroke-width="2.4" fill="none" opacity=".45"/>
+    <rect x="${s>0?80:-114}" y="-116" width="34" height="15" rx="7.5" fill="url(#pe-fur)"/><ellipse cx="${s*97}" cy="-92" rx="15" ry="14.5" fill="url(#sa-glove)"/><ellipse cx="${s*84}" cy="-96" rx="6" ry="8" fill="url(#sa-glove)"/><ellipse cx="${s*93}" cy="-98" rx="5" ry="4" fill="#fff" opacity=".18"/></g>`;
+  return `<svg viewBox="-115 -345 230 355" width="230" height="355" overflow="visible">
+  <defs><radialGradient id="sa-mg" cx="50%" cy="46%" r="50%"><stop offset=".68" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+   <mask id="sa-mask" maskContentUnits="objectBoundingBox"><ellipse cx=".5" cy=".5" rx=".46" ry=".5" fill="url(#sa-mg)"/></mask>
+   <radialGradient id="sa-coat" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#ff6464"/><stop offset=".35" stop-color="#d81b33"/><stop offset=".75" stop-color="#9c0c20"/><stop offset="1" stop-color="#5c0410"/></radialGradient>
+   <radialGradient id="sa-glove" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#3f7a52"/><stop offset="1" stop-color="#0f3a1f"/></radialGradient>
+   <linearGradient id="sa-boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".45" stop-color="#141414"/><stop offset="1" stop-color="#000"/></linearGradient>
+   <linearGradient id="sa-belt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3d3d"/><stop offset=".5" stop-color="#141414"/><stop offset="1" stop-color="#060606"/></linearGradient></defs>
+  <ellipse cx="0" cy="4" rx="80" ry="10" fill="url(#pe-shadow)"/>
+  ${leg('legL',-1)}${leg('legR',1)}
+  <g class="sbody">
+   ${arm('armL',-1)}
+   <path d="M-50 -214 Q-98 -202 -100 -140 Q-104 -60 -74 -34 L74 -34 Q104 -60 100 -140 Q98 -202 50 -214Z" fill="url(#sa-coat)"/>
+   <path d="M-70 -150 q-6 40 6 90 M-46 -70 q10 14 26 18 M70 -150 q6 40 -6 90 M46 -70 q-10 14 -26 18" stroke="#6e0613" stroke-width="2.6" fill="none" opacity=".4"/>
+   <ellipse cx="-32" cy="-158" rx="30" ry="44" fill="#fff" opacity=".09"/>
+   <path d="M-76 -42 Q0 -20 76 -42 L74 -26 Q0 -4 -74 -26Z" fill="url(#pe-fur)"/>${furRow([[-66,-34],[-44,-28],[-22,-24],[0,-22],[22,-24],[44,-28],[66,-34]],6)}
+   ${[-198,-184,-170,-156,-142,-90,-76,-62,-48].map((y,i)=>fur(i%2?1:-1,y,9.5)).join('')}
+   <rect x="-100" y="-124" width="200" height="24" rx="5" fill="url(#sa-belt)"/>${[-70,-56,56,70].map(x=>`<circle cx="${x}" cy="-112" r="2" fill="#000"/>`).join('')}
+   <rect x="-18" y="-128" width="36" height="32" rx="5" fill="url(#pe-gold)"/><rect x="-10" y="-120" width="20" height="16" rx="2" fill="#161616"/><rect x="-2" y="-118" width="5" height="12" fill="url(#pe-gold)"/>
+   ${arm('armR',1)}
+   <path d="M-60 -262 Q-68 -198 -40 -172 Q-20 -146 0 -142 Q20 -146 40 -172 Q68 -198 60 -262 Q40 -214 0 -210 Q-40 -214 -60 -262Z" fill="url(#pe-fur)"/>
+   <path d="M-40 -190 q6 12 12 16 M-20 -168 q4 10 8 12 M40 -190 q-6 12 -12 16 M20 -168 q-4 10 -8 12 M0 -160 v10" stroke="#c4cfdc" stroke-width="1.6" fill="none"/>
+   <ellipse cx="-49" cy="-250" rx="8" ry="12" fill="#d99a7c"/><ellipse cx="49" cy="-250" rx="8" ry="12" fill="#d99a7c"/><ellipse cx="-49" cy="-250" rx="4" ry="7" fill="#c07a5e" opacity=".5"/><ellipse cx="49" cy="-250" rx="4" ry="7" fill="#c07a5e" opacity=".5"/>
+   ${face}
+   ${furRow([[-46,-226],[46,-226],[-42,-210],[42,-210],[-30,-198],[30,-198],[-14,-191],[14,-191],[0,-187]],8.5)}
+   <path d="M-48 -288 Q-42 -334 0 -340 Q42 -338 60 -308 Q72 -286 86 -278 Q68 -280 54 -292 Q48 -302 46 -288Z" fill="url(#sa-coat)"/>
+   <path d="M-20 -326 Q10 -336 42 -318" stroke="#ff8a8a" stroke-width="2.4" fill="none" opacity=".5"/><path d="M30 -300 q10 6 22 6" stroke="#6e0613" stroke-width="2" fill="none" opacity=".5"/>
+   ${fur(88,-276,12)}
+   ${furRow([[-48,-288],[-37,-290],[-25,-291],[-12,-292],[0,-292],[12,-292],[25,-291],[37,-290],[48,-288]],9)}
+  </g></svg>`;
+}
+function santaLegsSVG(){
+  const lg=(cls,s)=>`<g class="${cls}"><path d="M${s*4} 0 L${s*36} 0 L${s*38} -84 L${s*10} -84Z" fill="url(#sa-coat)"/><rect x="${s>0?6:-42}" y="-92" width="36" height="10" rx="5" fill="url(#pe-fur)"/>
+    <path d="M${s*8} -92 L${s*40} -92 L${s*42} -120 Q${s*44} -132 ${s*30} -132 L${s*14} -132 Q${s*4} -130 ${s*6} -118Z" fill="url(#sa-boot)"/><path d="M${s*10} -124 q${s*14} -6 ${s*28} 0" stroke="#7d7d7d" stroke-width="2" fill="none"/></g>`;
+  return `<svg viewBox="-60 -140 120 150" width="120" height="150" overflow="visible"><defs><radialGradient id="sl-coat" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ff6464"/><stop offset=".6" stop-color="#c8102e"/><stop offset="1" stop-color="#6e0613"/></radialGradient></defs>${lg('kickL',-1)}${lg('kickR',1)}</svg>`.replace(/sa-coat/g,'sl-coat').replace('id="sl-coat"','id="sl-coat"');
+}
+const CHIMNEY=`<svg viewBox="-75 -185 150 190" width="150" height="190" overflow="visible">
+  <defs><pattern id="ch-brick" width="30" height="18" patternUnits="userSpaceOnUse"><rect width="30" height="18" fill="#9c3b26"/><path d="M0 0 H30 M0 9 H30 M15 0 V9 M0 9 V18 M30 9 V18" stroke="#d8c9b8" stroke-width="1.6"/></pattern>
+   <linearGradient id="ch-shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs>
+  <ellipse cx="0" cy="4" rx="80" ry="9" fill="url(#pe-shadow)"/>
+  <rect x="-58" y="-150" width="116" height="152" fill="url(#ch-brick)"/><rect x="-58" y="-150" width="116" height="152" fill="url(#ch-shade)"/>
+  <rect x="-70" y="-170" width="140" height="24" rx="3" fill="url(#ch-brick)"/><rect x="-70" y="-170" width="140" height="24" rx="3" fill="url(#ch-shade)"/>
+  <ellipse cx="0" cy="-170" rx="62" ry="7" fill="#1a1010"/>
+  <path d="M-74 -170 Q-60 -186 -38 -178 Q-20 -190 0 -180 Q22 -192 40 -178 Q62 -188 74 -170 Q60 -166 40 -170 Q20 -164 0 -170 Q-20 -164 -40 -170 Q-60 -166 -74 -170Z" fill="url(#car-snow)" opacity=".95"/>
+  <path d="M-58 -2 Q-40 -16 -20 -6 Q0 -18 22 -6 Q42 -16 58 -2Z" fill="url(#car-snow)"/></svg>`;
 
 function sleighSVG(elf,talk){
   return `<svg viewBox="0 0 700 230" width="700" height="230" overflow="visible">
@@ -607,12 +715,67 @@ function installMoments(X){
   function hideElf(){if(cur){const q=stagePt(elf,.5,.5);burst(q.x,q.y,18,['#ffffff','#ffd76a','#4be39a'])}if(idle){idle.cancel();idle=null}elf.style.opacity=0;cur=null}
   function sneak(){if(away)return;hideElf();setTimeout(()=>{if(!away)place()},700)}
   function loop(){sneak();setTimeout(loop,22000+Math.random()*16000)}
-  setTimeout(loop,3000);
-  elfHook.borrow=()=>{if(away)return false;away=true;hideElf();return true};
+  elf.remove();
+  elfHook.borrow=()=>false;
   elfHook.release=()=>{away=false;setTimeout(place,600)};
+  elfHook.refresh=()=>{if(cur)elf.innerHTML=elfSVG(cur.pose)};
+
+  /* ---------- Santa's never-ending silly antics ---------- */
+  const SW=230,SH=355,SG=1062;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function mk(layer,sc){const w=make(layer,santaSVG(),SW,SH,'santa-w');w.dataset.sc=sc;return w}
+  const at=(w,x,y,ex='')=>P(x,y,SW,SH,`scale(${w.dataset.sc}) ${ex}`);
+  const pose=(w,c)=>{w.classList.remove('stop','climb','fall','dance','angel','idle');if(c)w.classList.add(c)};
+  const path=(w,pts,dur,easing='linear')=>go(w,pts.map(([x,y,ex,o])=>{const k={transform:at(w,x,y,ex||'')};if(o!=null)k.offset=o;return k}),{duration:dur,easing});
+  const walkTo=(w,x0,x1,y=SG)=>path(w,[[x0,y],[x1,y]],Math.abs(x1-x0)*17);
+  const side=()=>Math.random()<.5?[300,1620]:[1620,300];
+
+  const A={};
+  A.wave=async()=>{const [a,b]=side(),w=mk('mid',.84),m=840+Math.random()*240;await walkTo(w,a,m);pose(w,'stop');await sleep(3500);pose(w);await walkTo(w,m,b);w.remove()};
+  A.slip=async()=>{const [a,b]=side(),d=a<b?1:-1,w=mk('mid',.84),m=820+Math.random()*280;await walkTo(w,a,m);
+    pose(w,'fall');await path(w,[[m,SG,'rotate(0deg)'],[m+d*40,SG-70,`rotate(${-d*35}deg)`],[m+d*80,SG-92,`rotate(${-d*95}deg)`]],700,'ease-in');
+    burst(m+d*80,SG-10,30,['#ffffff','#e6f2ff']);await path(w,[[m+d*80,SG-92,`rotate(${-d*95}deg)`],[m+d*80,SG-108,`rotate(${-d*88}deg)`],[m+d*80,SG-92,`rotate(${-d*95}deg)`]],400,'ease-out');
+    pose(w,'angel');await sleep(2600);pose(w,'fall');await path(w,[[m+d*80,SG-92,`rotate(${-d*95}deg)`],[m+d*80,SG,'rotate(0deg)']],900,'ease-out');
+    pose(w,'dance');await sleep(900);pose(w);await walkTo(w,m+d*80,b);w.remove()};
+  A.climb=async()=>{const w=mk('mid',.74);await walkTo(w,300,600);pose(w,'climb');
+    await path(w,[[600,SG],[660,980],[700,900],[760,820],[800,740],[850,660],[880,590],[905,520]],6500,'ease-in-out');
+    pose(w,'stop');await sleep(2600);pose(w,'fall');burst(905,330,30);
+    await path(w,[[905,520,'rotate(0deg)'],[760,800,'rotate(-25deg)'],[620,SG,'rotate(0deg)']],1100,'ease-in');
+    burst(620,SG-10,34,['#ffffff','#e6f2ff']);pose(w,'dance');await sleep(1200);pose(w);await walkTo(w,620,300);w.remove()};
+  A.board=async()=>{const w=mk('front',.62);await walkTo(w,700,520);pose(w,'climb');
+    await path(w,[[520,SG],[500,860],[496,640],[496,420],[492,250]],5200,'ease-in-out');
+    pose(w);await path(w,[[492,250],[440,170],[400,228]],600,'ease-out');
+    pose(w,'dance');await sleep(3000);pose(w,'stop');await sleep(1800);pose(w,'fall');
+    await path(w,[[400,228,'rotate(0deg)'],[560,140,'rotate(20deg)'],[700,SG,'rotate(0deg)']],1100,'ease-in');
+    burst(700,SG-10,34,['#ffffff','#e6f2ff']);pose(w);await walkTo(w,700,1000);w.remove()};
+  A.chimney=async()=>{const CX=1190,CY=1050,w=mk('mid',.8),legs=make('mid',santaLegsSVG(),120,150,'slegs'),ch=make('mid',CHIMNEY,150,190,'chim');
+    legs.style.opacity=0;const cb=P(CX,CY,150,190);
+    await go(ch,[{transform:cb+' scaleY(0)'},{transform:cb+' scaleY(1.08)',offset:.7},{transform:cb}],{duration:700,easing:'ease-out'});
+    await walkTo(w,1620,1320);pose(w,'fall');
+    await path(w,[[1320,SG],[1250,700],[CX,860,'rotate(170deg)']],900,'ease-out');
+    await go(w,[{transform:at(w,CX,860,'rotate(180deg)'),opacity:1},{transform:at(w,CX,1180,'rotate(180deg)'),opacity:0}],{duration:450,easing:'ease-in'});w.style.opacity=0;
+    burst(CX,CY-175,40,['#444','#666','#888','#aaa']);
+    const lb=P(CX,CY-168,120,150);legs.style.transform=lb;legs.style.opacity=1;
+    await go(legs,[{transform:lb+' translateY(60px)'},{transform:lb}],{duration:400,easing:'ease-out'});
+    const wob=ch.animate([{transform:cb+' rotate(-2.5deg)'},{transform:cb+' rotate(2.5deg)'}],{duration:260,iterations:Infinity,direction:'alternate'});
+    for(let i=0;i<4;i++){await sleep(1100);burst(CX,CY-180,16,['#555','#777','#999'])}
+    wob.cancel();legs.style.opacity=0;burst(CX,CY-180,70,['#333','#555','#777','#999','#bbb']);
+    w.style.opacity=1;pose(w,'fall');await path(w,[[CX,CY-150,'rotate(0deg)'],[CX-120,620,'rotate(-200deg)'],[CX-230,SG,'rotate(-360deg)']],1300,'ease-out');
+    burst(CX-230,SG-10,30,['#ffffff','#e6f2ff']);pose(w,'dance');await sleep(1400);pose(w);
+    go(ch,[{transform:cb},{transform:cb+' scaleY(0)'}],{duration:600,easing:'ease-in'}).then(()=>ch.remove());legs.remove();
+    await walkTo(w,CX-230,300);w.remove()};
+  A.peek=async()=>{const w=mk('back',.7),Y=980,x0=1150,x1=1300;w.style.transform=at(w,x0,Y);
+    await path(w,[[x0,Y],[x1,Y]],1600,'ease-out');pose(w,'stop');await sleep(3000);pose(w);await path(w,[[x1,Y],[x0,Y]],1400,'ease-in');w.remove()};
+  A.dance=async()=>{const [a,b]=side(),w=mk('mid',.84),m=860+Math.random()*200;await walkTo(w,a,m);pose(w,'dance');notes(m,SG-330,8);await sleep(4200);pose(w);await walkTo(w,m,b);w.remove()};
+  const ANT=['wave','slip','climb','board','chimney','peek','dance'];
+  let santaOn=false,lastAnt='',queued=null;
+  async function santaShow(name){if(santaOn){if(name)queued=name;return}santaOn=true;
+    try{if(!name){const pool=ANT.filter(n=>n!==lastAnt);name=pool[Math.floor(Math.random()*pool.length)]}lastAnt=name;await A[name]()}catch(e){}
+    santaOn=false;if(queued){const q=queued;queued=null;santaShow(q)}}
+  (async function loop(){await sleep(6000);for(;;){if(!santaOn&&!document.hidden&&!(X.isBusy&&X.isBusy()))await santaShow();await sleep(3000+Math.random()*5000)}})();
 
   const M={};
-  M.elf=()=>{sneak();return new Promise(r=>setTimeout(r,1500))};
+  ['wave','slip','climb','board','chimney','peek','dance'].forEach(n=>M['s_'+n]=()=>santaShow(n));
   M.sleigh=()=>fly(false);
   M.banner=()=>flyBanner();
   M.rudolph=()=>{trot();return new Promise(r=>setTimeout(r,15000))};
@@ -722,7 +885,7 @@ function installMoments(X){
       all.push(go(p,k,{duration:7000+i*300,delay:i*450,easing:'linear'}).then(()=>go(p,[{opacity:1},{opacity:0}],600)).then(()=>p.remove()))}
     say('Special delivery!',960,260,2600,60);await Promise.all(all)};
 
-  const LIST=[['banner','Santa flies the top bauble banner'],['elf','Where’s the elf? (he moves)'],['sleigh',"Santa's sleigh"],['rudolph','Rudolph runs across the snow'],['snowball','Snowball fight'],['car','Clarify car drifts in the snow'],['santa','Santa pops out of a present'],['dance','Snowman dance'],['penguin','Penguin slide'],['gingerbread','Gingerbread runaway'],['robin','Robin on the North Pole sign'],['jingle','Jingle bells'],['pies',"Mince pie o'clock"],['parachutes','Presents by parachute'],['fireworks','Fireworks'],['meteors','Shooting star shower'],['aurora','Northern lights'],['blizzard','Blizzard'],['disco','Disco tree']];
+  const LIST=[['banner','Santa flies the top bauble banner'],['s_wave','Santa: stroll and wave'],['s_slip','Santa: slips on the ice'],['s_climb','Santa: climbs the tree'],['s_board','Santa: climbs the leaderboard'],['s_chimney','Santa: stuck in a chimney'],['s_peek','Santa: peeks from behind the tree'],['s_dance','Santa: belly dance'],['sleigh',"Santa's sleigh"],['rudolph','Rudolph runs across the snow'],['snowball','Snowball fight'],['car','Clarify car drifts in the snow'],['santa','Santa pops out of a present'],['dance','Snowman dance'],['penguin','Penguin slide'],['gingerbread','Gingerbread runaway'],['robin','Robin on the North Pole sign'],['jingle','Jingle bells'],['pies',"Mince pie o'clock"],['parachutes','Presents by parachute'],['fireworks','Fireworks'],['meteors','Shooting star shower'],['aurora','Northern lights'],['blizzard','Blizzard'],['disco','Disco tree']];
   const running=new Set();
   async function play(id){if(id==='random'){const pool=LIST.filter(([k])=>!running.has(k)&&!(lite&&['aurora','disco','blizzard'].includes(k)));id=pool[Math.floor(Math.random()*pool.length)][0]}
     if(running.has(id)||!M[id])return;running.add(id);try{await M[id]()}catch(e){}running.delete(id)}
@@ -740,6 +903,7 @@ function create(root,o={}){
   function setText(k,v){R[k].textContent=v}
   function render(data,opts={}){
     M=prepare(data);const S=M.S,ppl=M.people,star=M.star;
+    {const f=String(S.elfFace||''),nf=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(f)?f:'';if(nf!==FACE){FACE=nf;if(elfHook.refresh)elfHook.refresh()}}
     if(S.prizes!==shownPrizes){drawScene(R,+S.prizes||0,opts.drop&&shownPrizes>=0?shownPrizes:null);shownPrizes=S.prizes}
     const fc={};ppl.forEach(p=>{const f=p.name.split(' ')[0];fc[f]=(fc[f]||0)+1});
     ppl.forEach(p=>{const a=p.name.trim().split(/\s+/);p.short=(a[0].slice(0,11))+(fc[a[0]]>1&&a[1]?' '+a[a.length-1][0]:'')});
@@ -871,7 +1035,7 @@ function create(root,o={}){
     for(let i=0;i<=20;i++){const f=i/20;kf.push({transform:`translate(${lerp(xs[0],xs[1],f)}px,${905-Math.abs(Math.sin(f*Math.PI*14))*16}px) scale(${d},1)`})}
     el.animate(kf,{duration:15000,easing:'linear'}).onfinish=()=>{el.remove();if(rider)elfHook.release()};
   }
-  const MO=installMoments({stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))});
+  const MO=installMoments({isBusy:()=>busy,stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))});
   function ambient(){if(!busy&&!document.hidden&&M.S.moments!==false&&!MO.running)MO.play(Math.random()<.3?'banner':'random');setTimeout(ambient,30000+Math.random()*25000)}
   setTimeout(ambient,6000);
   setInterval(()=>{if(busy)return;const s=document.createElement('div');s.className='shoot';const x=300+Math.random()*1300,y=60+Math.random()*250;s.style.left=x+'px';s.style.top=y+'px';R.back.appendChild(s);
@@ -906,7 +1070,7 @@ function create(root,o={}){
   }
   return {render,reveal,fly,trot,flyBanner:()=>flyBanner(topLine(M)),play:MO.play,moments:MO.LIST,get busy(){return busy}};
 }
-return {create,prepare,points,W5,CATS,CATP,DEF,elfG,carSVG,RDEFS};
+return {create,prepare,points,W5,CATS,CATP,DEF,elfG,carSVG,RDEFS,_face:f=>{FACE=f},santaSVG};
 })();
 </script>
 <script>
