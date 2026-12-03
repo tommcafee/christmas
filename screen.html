@@ -269,6 +269,14 @@
 .tb .santa-w.idle .sbody{animation:sbreath 2.4s ease-in-out infinite alternate}
 @keyframes sbreath{from{transform:scale(1,1)}to{transform:scale(1.015,.99)}}
 .tb.lite .b .orb{transition:none}
+
+/* lite: CSS snow and no bauble glow blur */
+.tb .csnow{overflow:hidden;pointer-events:none}
+.tb .csnow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;will-change:transform;animation:csn linear infinite}
+@keyframes csn{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,1100px,0)}}
+.tb.lite .b .orb{box-shadow:none!important}
+
+.tb.lite .sm .arm,.tb.lite .sm .scarf,.tb.lite .santa-w.idle .sbody,.tb.lite .clock i{animation:none!important}
 </style>
 </head>
 <body>
@@ -1000,11 +1008,19 @@ function create(root,o={}){
   /* ---------- canvas fx: snow, sparkles, fireworks ---------- */
   const cv=R.fx;cv.style.width='1920px';cv.style.height='1080px';if(lite){cv.width=960;cv.height=540}const cx=cv.getContext('2d');if(lite)cx.scale(.5,.5);
   function stagePt(el,fx,fy){const r=el.getBoundingClientRect(),s=root.getBoundingClientRect(),k=s.width/1920;return {x:(r.left-s.left+r.width*fx)/k,y:(r.top-s.top+r.height*fy)/k}}
-  function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
-  let skipF=false;
+  function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){if(typeof wake==='function')setTimeout(wake,0);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
+  let skipF=false,dirty=true,running=true;
+  function wake(){if(!running){running=true;requestAnimationFrame(frame)}}
+  if(lite)setInterval(()=>{if(parts.length||flying.size||storm.on||[...emit].some(e=>e.n))wake()},250);
+  /* lite: snow is CSS-animated flakes (compositor only); the canvas is only drawn while sparkles/fireworks are active */
+  if(lite){const sn=document.createElement('div');sn.className='lay z5 csnow';let h='';
+    for(let i=0;i<28;i++){const x=Math.random()*1920,sz=3+Math.random()*5,d=9+Math.random()*10,dl=-Math.random()*d;h+=`<i style="left:${x.toFixed(0)}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s"></i>`}
+    sn.innerHTML=h;R.fx.after(sn)}
   function frame(){
     if(lite&&(skipF=!skipF)){requestAnimationFrame(frame);return}
-    cx.clearRect(0,0,1920,1080);const hv=heavy||storm.on,n=hv?(lite?120:240):(lite?40:90);cx.fillStyle='rgba(255,255,255,.85)';
+    if(lite&&!parts.length&&!flying.size&&!storm.on&&![...emit].some(e=>e.n)){if(dirty){cx.clearRect(0,0,1920,1080);dirty=false}running=false;return}
+    dirty=true;
+    cx.clearRect(0,0,1920,1080);const hv=heavy||storm.on,n=lite?(storm.on?120:0):(hv?240:90);cx.fillStyle='rgba(255,255,255,.85)';
     for(let i=0;i<n;i++){const f=flakes[i];f.y+=f.v*(hv?1.7:1);f.x+=storm.wind+Math.sin((performance.now()/1000+f.w*5)*1.1)*.35;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}if(f.x>1925)f.x=-5;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
     cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.6;
     if(!lite)big.forEach(f=>{f.y+=f.v;f.x+=storm.wind*1.2;if(f.x>1940)f.x=-20;f.a+=f.va;f.x+=Math.sin(performance.now()/1700+f.s)*.3;if(f.y>1100){f.y=-20;f.x=Math.random()*1920}
