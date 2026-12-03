@@ -263,6 +263,12 @@
 .tb .slegs .kickL{animation:skick2 .22s ease-in-out infinite alternate}
 .tb .slegs .kickR{animation:skick2 .22s ease-in-out infinite alternate-reverse}
 @keyframes skick2{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+
+.tb svg.rastered{visibility:hidden}
+.tb .santa-w.idle .legL,.tb .santa-w.idle .legR,.tb .santa-w.idle .armL,.tb .santa-w.idle .armR{animation:none}
+.tb .santa-w.idle .sbody{animation:sbreath 2.4s ease-in-out infinite alternate}
+@keyframes sbreath{from{transform:scale(1,1)}to{transform:scale(1.015,.99)}}
+.tb.lite .b .orb{transition:none}
 </style>
 </head>
 <body>
@@ -276,7 +282,7 @@ const BOOK={opps:[3],leads:[2],both:[2,3]};
 const hw=y=>Math.max(0,(y-APY)/(BASEY-APY)*BASEHW);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={moments:true,title:'Light Up the Tree',sub:'Christmas Momentum Day',lightAt:50,goldTop:8,greenTop:8,bookings:'opps',floorTarget:0,emailCap:20,challenge:'',challengeSub:'',prizes:3,start:'09:30',end:'16:30'};
+const DEF={moments:true,title:'Light Up the Tree',sub:'Christmas Momentum Day',lightAt:50,goldTop:8,greenTop:8,bookings:'opps',floorTarget:0,emailCap:15,challenge:'',challengeSub:'',prizes:3,start:'09:30',end:'16:30'};
 
 /* ---------- scoring ---------- */
 function counts(p){const c=(p&&p.c)||[];return [0,1,2,3,4].map(i=>Math.max(0,Math.floor(+c[i]||0)))}
@@ -720,59 +726,67 @@ function installMoments(X){
   elfHook.release=()=>{away=false;setTimeout(place,600)};
   elfHook.refresh=()=>{if(cur)elf.innerHTML=elfSVG(cur.pose)};
 
-  /* ---------- Santa's never-ending silly antics ---------- */
-  const SW=230,SH=355,SG=1062;
+  /* ---------- Santa lives on screen all the time and does silly things ---------- */
+  const SW=230,SH=355,SG=1062,SC=.84;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  function mk(layer,sc){const w=make(layer,santaSVG(),SW,SH,'santa-w');w.dataset.sc=sc;return w}
-  const at=(w,x,y,ex='')=>P(x,y,SW,SH,`scale(${w.dataset.sc}) ${ex}`);
-  const pose=(w,c)=>{w.classList.remove('stop','climb','fall','dance','angel','idle');if(c)w.classList.add(c)};
-  const path=(w,pts,dur,easing='linear')=>go(w,pts.map(([x,y,ex,o])=>{const k={transform:at(w,x,y,ex||'')};if(o!=null)k.offset=o;return k}),{duration:dur,easing});
-  const walkTo=(w,x0,x1,y=SG)=>path(w,[[x0,y],[x1,y]],Math.abs(x1-x0)*17);
-  const side=()=>Math.random()<.5?[300,1620]:[1620,300];
+  const S={x:760,y:SG,sc:SC,ex:''};
+  const sw=make('mid',santaSVG(),SW,SH,'santa-w');
+  const tf=(x,y,sc,ex='')=>P(x,y,SW,SH,`scale(${sc}) ${ex}`);
+  const setT=()=>{sw.style.transform=tf(S.x,S.y,S.sc,S.ex)};setT();
+  const pose=c=>{sw.classList.remove('stop','climb','fall','dance','angel','idle');if(c)sw.classList.add(c)};
+  pose('idle');
+  function layer(name){if(sw.parentNode!==R[name])R[name].appendChild(sw)}
+  /* move along points [x,y,ex,sc]; no fill-forwards, so finished animations never pile up */
+  function move(pts,dur,easing='linear'){
+    const kf=[{transform:tf(S.x,S.y,S.sc,S.ex)}].concat(pts.map(([x,y,ex,sc,o])=>{const k={transform:tf(x,y,sc||S.sc,ex||'')};if(o!=null)k.offset=o;return k}));
+    return new Promise(res=>{const a=sw.animate(kf,{duration:dur,easing});a.onfinish=()=>{const l=pts[pts.length-1];S.x=l[0];S.y=l[1];S.ex=l[2]||'';S.sc=l[3]||S.sc;setT();a.cancel();res()}});
+  }
+  async function walk(x,y=SG){if(Math.abs(x-S.x)<4&&Math.abs(y-S.y)<4)return;pose();await move([[x,y]],Math.max(500,Math.hypot(x-S.x,y-S.y)*15));pose('idle')}
+  async function home(){layer('mid');if(S.sc!==SC||S.ex){await move([[S.x,S.y,'',SC]],400)}}
 
   const A={};
-  A.wave=async()=>{const [a,b]=side(),w=mk('mid',.84),m=840+Math.random()*240;await walkTo(w,a,m);pose(w,'stop');await sleep(3500);pose(w);await walkTo(w,m,b);w.remove()};
-  A.slip=async()=>{const [a,b]=side(),d=a<b?1:-1,w=mk('mid',.84),m=820+Math.random()*280;await walkTo(w,a,m);
-    pose(w,'fall');await path(w,[[m,SG,'rotate(0deg)'],[m+d*40,SG-70,`rotate(${-d*35}deg)`],[m+d*80,SG-92,`rotate(${-d*95}deg)`]],700,'ease-in');
-    burst(m+d*80,SG-10,30,['#ffffff','#e6f2ff']);await path(w,[[m+d*80,SG-92,`rotate(${-d*95}deg)`],[m+d*80,SG-108,`rotate(${-d*88}deg)`],[m+d*80,SG-92,`rotate(${-d*95}deg)`]],400,'ease-out');
-    pose(w,'angel');await sleep(2600);pose(w,'fall');await path(w,[[m+d*80,SG-92,`rotate(${-d*95}deg)`],[m+d*80,SG,'rotate(0deg)']],900,'ease-out');
-    pose(w,'dance');await sleep(900);pose(w);await walkTo(w,m+d*80,b);w.remove()};
-  A.climb=async()=>{const w=mk('mid',.74);await walkTo(w,300,600);pose(w,'climb');
-    await path(w,[[600,SG],[660,980],[700,900],[760,820],[800,740],[850,660],[880,590],[905,520]],6500,'ease-in-out');
-    pose(w,'stop');await sleep(2600);pose(w,'fall');burst(905,330,30);
-    await path(w,[[905,520,'rotate(0deg)'],[760,800,'rotate(-25deg)'],[620,SG,'rotate(0deg)']],1100,'ease-in');
-    burst(620,SG-10,34,['#ffffff','#e6f2ff']);pose(w,'dance');await sleep(1200);pose(w);await walkTo(w,620,300);w.remove()};
-  A.board=async()=>{const w=mk('front',.62);await walkTo(w,700,520);pose(w,'climb');
-    await path(w,[[520,SG],[500,860],[496,640],[496,420],[492,250]],5200,'ease-in-out');
-    pose(w);await path(w,[[492,250],[440,170],[400,228]],600,'ease-out');
-    pose(w,'dance');await sleep(3000);pose(w,'stop');await sleep(1800);pose(w,'fall');
-    await path(w,[[400,228,'rotate(0deg)'],[560,140,'rotate(20deg)'],[700,SG,'rotate(0deg)']],1100,'ease-in');
-    burst(700,SG-10,34,['#ffffff','#e6f2ff']);pose(w);await walkTo(w,700,1000);w.remove()};
-  A.chimney=async()=>{const CX=1190,CY=1050,w=mk('mid',.8),legs=make('mid',santaLegsSVG(),120,150,'slegs'),ch=make('mid',CHIMNEY,150,190,'chim');
-    legs.style.opacity=0;const cb=P(CX,CY,150,190);
-    await go(ch,[{transform:cb+' scaleY(0)'},{transform:cb+' scaleY(1.08)',offset:.7},{transform:cb}],{duration:700,easing:'ease-out'});
-    await walkTo(w,1620,1320);pose(w,'fall');
-    await path(w,[[1320,SG],[1250,700],[CX,860,'rotate(170deg)']],900,'ease-out');
-    await go(w,[{transform:at(w,CX,860,'rotate(180deg)'),opacity:1},{transform:at(w,CX,1180,'rotate(180deg)'),opacity:0}],{duration:450,easing:'ease-in'});w.style.opacity=0;
+  A.wave=async()=>{await walk(820+Math.random()*280);pose('stop');await sleep(3600);pose('idle')};
+  A.slip=async()=>{const d=S.x<960?1:-1,m=S.x<960?700+Math.random()*120:1100+Math.random()*120;await walk(m);pose('fall');
+    await move([[m+d*40,SG-70,`rotate(${-d*35}deg)`],[m+d*80,SG-92,`rotate(${-d*95}deg)`]],700,'ease-in');burst(m+d*80,SG-20,30,['#ffffff','#e6f2ff']);
+    pose('angel');await sleep(2800);pose('fall');await move([[m+d*80,SG]],900,'ease-out');pose('dance');await sleep(900);pose('idle')};
+  A.climb=async()=>{await walk(600);await move([[600,SG,'',.74]],300);pose('climb');
+    await move([[660,980],[700,900],[760,820],[800,740],[850,660],[880,590],[905,520]],6500,'ease-in-out');
+    pose('stop');await sleep(2600);pose('fall');burst(905,330,30);
+    await move([[760,800,'rotate(-25deg)'],[620,SG]],1100,'ease-in');burst(620,SG-10,34,['#ffffff','#e6f2ff']);
+    await move([[620,SG,'',SC]],300);pose('dance');await sleep(1200);pose('idle')};
+  A.board=async()=>{await walk(560);layer('front');await move([[530,SG,'',.62]],300);pose('climb');
+    await move([[500,860],[496,640],[496,420],[492,250]],5200,'ease-in-out');pose();
+    await move([[440,170],[400,228]],600,'ease-out');pose('dance');await sleep(3000);pose('stop');await sleep(1800);pose('fall');
+    await move([[560,140,'rotate(20deg)'],[700,SG]],1100,'ease-in');burst(700,SG-10,34,['#ffffff','#e6f2ff']);await home();pose('idle')};
+  A.chimney=async()=>{const CX=1190,CY=1050,legs=make('mid',santaLegsSVG(),120,150,'slegs'),ch=make('mid',CHIMNEY,150,190,'chim');
+    legs.style.opacity=0;const cb=P(CX,CY,150,190);ch.style.transform=cb;
+    await go(ch,[{transform:cb+' scaleY(0)'},{transform:cb+' scaleY(1.08)',offset:.7},{transform:cb}],{duration:700,easing:'ease-out',fill:'none'});
+    await walk(1330);R.mid.insertBefore(sw,ch);pose('fall');
+    await move([[1260,700],[CX,860,'rotate(170deg)']],900,'ease-out');
+    await new Promise(r=>{const a=sw.animate([{transform:tf(CX,860,S.sc,'rotate(180deg)'),opacity:1},{transform:tf(CX,1180,S.sc,'rotate(180deg)'),opacity:0}],{duration:450,easing:'ease-in'});a.onfinish=()=>{sw.style.opacity=0;a.cancel();r()}});
     burst(CX,CY-175,40,['#444','#666','#888','#aaa']);
     const lb=P(CX,CY-168,120,150);legs.style.transform=lb;legs.style.opacity=1;
-    await go(legs,[{transform:lb+' translateY(60px)'},{transform:lb}],{duration:400,easing:'ease-out'});
+    await go(legs,[{transform:lb+' translateY(60px)'},{transform:lb}],{duration:400,easing:'ease-out',fill:'none'});
     const wob=ch.animate([{transform:cb+' rotate(-2.5deg)'},{transform:cb+' rotate(2.5deg)'}],{duration:260,iterations:Infinity,direction:'alternate'});
     for(let i=0;i<4;i++){await sleep(1100);burst(CX,CY-180,16,['#555','#777','#999'])}
-    wob.cancel();legs.style.opacity=0;burst(CX,CY-180,70,['#333','#555','#777','#999','#bbb']);
-    w.style.opacity=1;pose(w,'fall');await path(w,[[CX,CY-150,'rotate(0deg)'],[CX-120,620,'rotate(-200deg)'],[CX-230,SG,'rotate(-360deg)']],1300,'ease-out');
-    burst(CX-230,SG-10,30,['#ffffff','#e6f2ff']);pose(w,'dance');await sleep(1400);pose(w);
-    go(ch,[{transform:cb},{transform:cb+' scaleY(0)'}],{duration:600,easing:'ease-in'}).then(()=>ch.remove());legs.remove();
-    await walkTo(w,CX-230,300);w.remove()};
-  A.peek=async()=>{const w=mk('back',.7),Y=980,x0=1150,x1=1300;w.style.transform=at(w,x0,Y);
-    await path(w,[[x0,Y],[x1,Y]],1600,'ease-out');pose(w,'stop');await sleep(3000);pose(w);await path(w,[[x1,Y],[x0,Y]],1400,'ease-in');w.remove()};
-  A.dance=async()=>{const [a,b]=side(),w=mk('mid',.84),m=860+Math.random()*200;await walkTo(w,a,m);pose(w,'dance');notes(m,SG-330,8);await sleep(4200);pose(w);await walkTo(w,m,b);w.remove()};
-  const ANT=['wave','slip','climb','board','chimney','peek','dance'];
+    wob.cancel();legs.remove();burst(CX,CY-180,70,['#333','#555','#777','#999','#bbb']);
+    S.x=CX;S.y=CY-150;S.ex='';setT();sw.style.opacity=1;R.mid.appendChild(sw);pose('fall');
+    await move([[CX-120,620,'rotate(-200deg)'],[CX-230,SG,'rotate(-360deg)']],1300,'ease-out');S.ex='';setT();
+    burst(CX-230,SG-10,30,['#ffffff','#e6f2ff']);pose('dance');
+    go(ch,[{transform:cb},{transform:cb+' scaleY(0)'}],{duration:600,easing:'ease-in'}).then(()=>ch.remove());
+    await sleep(1400);pose('idle')};
+  A.peek=async()=>{await walk(1330);pose();layer('back');await move([[1300,980,'',.7]],500);await move([[1170,980]],1000);await sleep(700);
+    await move([[1310,980]],1200,'ease-out');pose('stop');await sleep(3000);pose();await move([[1170,980]],1000,'ease-in');await sleep(800);
+    await move([[1330,SG]],1000);layer('mid');await move([[1330,SG,'',SC]],300);pose('idle')};
+  A.dance=async()=>{await walk(880+Math.random()*160);pose('dance');notes(S.x,SG-330,8);await sleep(4200);pose('idle')};
+  A.stroll=async()=>{await walk(560+Math.random()*820);await sleep(1500)};
+  const ANT=['wave','slip','climb','board','chimney','peek','dance','stroll'];
   let santaOn=false,lastAnt='',queued=null;
   async function santaShow(name){if(santaOn){if(name)queued=name;return}santaOn=true;
-    try{if(!name){const pool=ANT.filter(n=>n!==lastAnt);name=pool[Math.floor(Math.random()*pool.length)]}lastAnt=name;await A[name]()}catch(e){}
+    try{if(!name){const pool=ANT.filter(n=>n!==lastAnt);name=pool[Math.floor(Math.random()*pool.length)]}lastAnt=name;await A[name]()}catch(e){try{layer('mid');sw.style.opacity=1;S.ex='';S.sc=SC;S.y=SG;setT();pose('idle')}catch(x){}}
     santaOn=false;if(queued){const q=queued;queued=null;santaShow(q)}}
-  (async function loop(){await sleep(6000);for(;;){if(!santaOn&&!document.hidden&&!(X.isBusy&&X.isBusy()))await santaShow();await sleep(3000+Math.random()*5000)}})();
+  (async function loop(){await sleep(4000);for(;;){if(!santaOn&&!document.hidden&&!(X.isBusy&&X.isBusy()))await santaShow();await sleep(2500+Math.random()*3500)}})();
+  X.santaRefresh=()=>{sw.innerHTML=santaSVG()};
 
   const M={};
   ['wave','slip','climb','board','chimney','peek','dance'].forEach(n=>M['s_'+n]=()=>santaShow(n));
@@ -895,15 +909,21 @@ function installMoments(X){
 /* ---------- board object ---------- */
 function create(root,o={}){
   const lite=!!o.lite;const R=build(root);drawSky(R);if(lite)root.classList.add('lite');
+  function rast(svg){if(!lite)return;clearTimeout(svg._rt);svg._rt=setTimeout(()=>{let cv=svg._cv;
+    if(!cv){cv=document.createElement('canvas');cv.width=1920;cv.height=1080;cv.className=svg.getAttribute('class');cv.style.width='1920px';cv.style.height='1080px';cv.style.visibility='hidden';svg.after(cv);svg._cv=cv}
+    let src;try{src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))}catch(e){return}
+    const im=new Image();im.onload=()=>{const c=cv.getContext('2d');c.clearRect(0,0,1920,1080);c.drawImage(im,0,0,1920,1080);svg.classList.add('rastered');cv.style.visibility='visible'};
+    im.onerror=()=>{svg.classList.remove('rastered');cv.style.visibility='hidden'};im.src=src},80)}
+  rast(R.sky);
   const els={};let lbAnim=null,M=prepare(null),page=0,shownPrizes=-1,heavy=false,busy=false;
   const big=Array.from({length:14},()=>({x:Math.random()*1920,y:Math.random()*1080,s:7+Math.random()*9,v:.35+Math.random()*.4,a:Math.random()*6,va:(Math.random()-.5)*.02})),flakes=[],parts=[];for(let i=0;i<240;i++)flakes.push({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.6+.8,v:Math.random()*.8+.4,w:Math.random()*6});
-  const elfHook={borrow:()=>false,release:()=>{}};
+  const elfHook={borrow:()=>false,release:()=>{}};let MX=null;
   const flying=new Set(),emit=new Set(),storm={on:false,wind:0};
 
   function setText(k,v){R[k].textContent=v}
   function render(data,opts={}){
     M=prepare(data);const S=M.S,ppl=M.people,star=M.star;
-    {const f=String(S.elfFace||''),nf=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(f)?f:'';if(nf!==FACE){FACE=nf;if(elfHook.refresh)elfHook.refresh()}}
+    {const f=String(S.elfFace||''),nf=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(f)?f:'';if(nf!==FACE){FACE=nf;if(elfHook.refresh)elfHook.refresh();if(MX&&MX.santaRefresh)MX.santaRefresh()}}
     if(S.prizes!==shownPrizes){drawScene(R,+S.prizes||0,opts.drop&&shownPrizes>=0?shownPrizes:null);shownPrizes=S.prizes}
     const fc={};ppl.forEach(p=>{const f=p.name.split(' ')[0];fc[f]=(fc[f]||0)+1});
     ppl.forEach(p=>{const a=p.name.trim().split(/\s+/);p.short=(a[0].slice(0,11))+(fc[a[0]]>1&&a[1]?' '+a[a.length-1][0]:'')});
@@ -923,7 +943,7 @@ function create(root,o={}){
     }
     for(const id in els){if(!seen.has(id)){if(star&&id===star.id){els[id].style.transform=`translate(${APX-20}px,92px)`;els[id].style.opacity=0;els[id].dataset.z='star'}else{els[id].remove();delete els[id]}}}
     const st=R.scene.querySelector('[data-st=star]');
-    if(st){st.setAttribute('fill',star?'#ffd76a':'#5a6576');R.scene.querySelector('[data-st=glow]').setAttribute('opacity',star?1:0);R.scene.querySelector('[data-st=rays]').setAttribute('opacity',star?1:0)}
+    rast(R.scene);if(st){st.setAttribute('fill',star?'#ffd76a':'#5a6576');R.scene.querySelector('[data-st=glow]').setAttribute('opacity',star?1:0);R.scene.querySelector('[data-st=rays]').setAttribute('opacity',star?1:0)}
     R.sp.innerHTML='';const sb=document.createElement('b'),ss=document.createElement('span');
     if(star){sb.textContent=star.name;ss.textContent=`Star of the Tree · ${star.pts} points`}else{sb.textContent='Star up for grabs';ss.textContent='First to light up takes the star'}
     R.sp.append(sb,ss);
@@ -981,7 +1001,9 @@ function create(root,o={}){
   const cv=R.fx;cv.style.width='1920px';cv.style.height='1080px';if(lite){cv.width=960;cv.height=540}const cx=cv.getContext('2d');if(lite)cx.scale(.5,.5);
   function stagePt(el,fx,fy){const r=el.getBoundingClientRect(),s=root.getBoundingClientRect(),k=s.width/1920;return {x:(r.left-s.left+r.width*fx)/k,y:(r.top-s.top+r.height*fy)/k}}
   function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
+  let skipF=false;
   function frame(){
+    if(lite&&(skipF=!skipF)){requestAnimationFrame(frame);return}
     cx.clearRect(0,0,1920,1080);const hv=heavy||storm.on,n=hv?(lite?120:240):(lite?40:90);cx.fillStyle='rgba(255,255,255,.85)';
     for(let i=0;i<n;i++){const f=flakes[i];f.y+=f.v*(hv?1.7:1);f.x+=storm.wind+Math.sin((performance.now()/1000+f.w*5)*1.1)*.35;if(f.y>1085){f.y=-5;f.x=Math.random()*1920}if(f.x>1925)f.x=-5;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
     cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.6;
@@ -1035,7 +1057,7 @@ function create(root,o={}){
     for(let i=0;i<=20;i++){const f=i/20;kf.push({transform:`translate(${lerp(xs[0],xs[1],f)}px,${905-Math.abs(Math.sin(f*Math.PI*14))*16}px) scale(${d},1)`})}
     el.animate(kf,{duration:15000,easing:'linear'}).onfinish=()=>{el.remove();if(rider)elfHook.release()};
   }
-  const MO=installMoments({isBusy:()=>busy,stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))});
+  MX={isBusy:()=>busy,stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))};const MO=installMoments(MX);
   function ambient(){if(!busy&&!document.hidden&&M.S.moments!==false&&!MO.running)MO.play(Math.random()<.3?'banner':'random');setTimeout(ambient,30000+Math.random()*25000)}
   setTimeout(ambient,6000);
   setInterval(()=>{if(busy)return;const s=document.createElement('div');s.className='shoot';const x=300+Math.random()*1300,y=60+Math.random()*250;s.style.left=x+'px';s.style.top=y+'px';R.back.appendChild(s);
