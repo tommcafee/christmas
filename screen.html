@@ -277,6 +277,16 @@
 .tb.lite .b .orb{box-shadow:none!important}
 
 .tb.lite .sm .arm,.tb.lite .sm .scarf,.tb.lite .santa-w.idle .sbody,.tb.lite .clock i{animation:none!important}
+
+/* TV mode for low-power players: only whole-element moves (GPU), nothing redrawn every frame */
+.tb.lite svg.rastered{display:none}
+.tb.tv svg *,.tb.tv .santa-w *,.tb.tv .b .orb,.tb.tv .b .orb::after,.tb.tv .gift{animation:none!important}
+.tb.tv .csnow i{will-change:auto}
+.tb.tv .santa-w>svg{animation:waddle .9s ease-in-out infinite alternate;transform-origin:50% 100%}
+.tb.tv .santa-w.stop>svg,.tb.tv .santa-w.idle>svg{animation:none}
+.tb.tv .santa-w.dance>svg{animation:waddle .3s ease-in-out infinite alternate}
+@keyframes waddle{from{transform:rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+.tb.tv .sleigh>svg{animation:waddle 1.2s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -909,14 +919,14 @@ function installMoments(X){
 
   const LIST=[['banner','Santa flies the top bauble banner'],['s_wave','Santa: stroll and wave'],['s_slip','Santa: slips on the ice'],['s_climb','Santa: climbs the tree'],['s_board','Santa: climbs the leaderboard'],['s_chimney','Santa: stuck in a chimney'],['s_peek','Santa: peeks from behind the tree'],['s_dance','Santa: belly dance'],['sleigh',"Santa's sleigh"],['rudolph','Rudolph runs across the snow'],['snowball','Snowball fight'],['car','Clarify car drifts in the snow'],['santa','Santa pops out of a present'],['dance','Snowman dance'],['penguin','Penguin slide'],['gingerbread','Gingerbread runaway'],['robin','Robin on the North Pole sign'],['jingle','Jingle bells'],['pies',"Mince pie o'clock"],['parachutes','Presents by parachute'],['fireworks','Fireworks'],['meteors','Shooting star shower'],['aurora','Northern lights'],['blizzard','Blizzard'],['disco','Disco tree']];
   const running=new Set();
-  async function play(id){if(id==='random'){const pool=LIST.filter(([k])=>!running.has(k)&&!(lite&&['aurora','disco','blizzard'].includes(k)));id=pool[Math.floor(Math.random()*pool.length)][0]}
+  async function play(id){if(id==='random'){const pool=LIST.filter(([k])=>!running.has(k)&&!(lite&&['aurora','disco','blizzard'].includes(k))&&!(X.tv&&['fireworks','snowball'].includes(k)));id=pool[Math.floor(Math.random()*pool.length)][0]}
     if(running.has(id)||!M[id])return;running.add(id);try{await M[id]()}catch(e){}running.delete(id)}
   return {play,LIST,get running(){return running.size}};
 }
 
 /* ---------- board object ---------- */
 function create(root,o={}){
-  const lite=!!o.lite;const R=build(root);drawSky(R);if(lite)root.classList.add('lite');
+  const tv=!!o.tv,lite=!!o.lite||tv;const R=build(root);drawSky(R);if(lite)root.classList.add('lite');if(tv)root.classList.add('tv');
   function rast(svg){if(!lite)return;clearTimeout(svg._rt);svg._rt=setTimeout(()=>{let cv=svg._cv;
     if(!cv){cv=document.createElement('canvas');cv.width=1920;cv.height=1080;cv.className=svg.getAttribute('class');cv.style.width='1920px';cv.style.height='1080px';cv.style.visibility='hidden';svg.after(cv);svg._cv=cv}
     let src;try{src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))}catch(e){return}
@@ -1008,13 +1018,13 @@ function create(root,o={}){
   /* ---------- canvas fx: snow, sparkles, fireworks ---------- */
   const cv=R.fx;cv.style.width='1920px';cv.style.height='1080px';if(lite){cv.width=960;cv.height=540}const cx=cv.getContext('2d');if(lite)cx.scale(.5,.5);
   function stagePt(el,fx,fy){const r=el.getBoundingClientRect(),s=root.getBoundingClientRect(),k=s.width/1920;return {x:(r.left-s.left+r.width*fx)/k,y:(r.top-s.top+r.height*fy)/k}}
-  function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){if(typeof wake==='function')setTimeout(wake,0);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
+  function burst(x,y,n=70,cols=['#ffd76a','#ff4d5e','#4be39a','#ffffff','#6fb6ff']){if(tv)return;if(typeof wake==='function')setTimeout(wake,0);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*40,c:cols[i%cols.length],r:2+Math.random()*2.5,g:.08})}}
   let skipF=false,dirty=true,running=true;
   function wake(){if(!running){running=true;requestAnimationFrame(frame)}}
-  if(lite)setInterval(()=>{if(parts.length||flying.size||storm.on||[...emit].some(e=>e.n))wake()},250);
+  if(lite&&!tv)setInterval(()=>{if(parts.length||flying.size||storm.on||[...emit].some(e=>e.n))wake()},250);
   /* lite: snow is CSS-animated flakes (compositor only); the canvas is only drawn while sparkles/fireworks are active */
   if(lite){const sn=document.createElement('div');sn.className='lay z5 csnow';let h='';
-    for(let i=0;i<28;i++){const x=Math.random()*1920,sz=3+Math.random()*5,d=9+Math.random()*10,dl=-Math.random()*d;h+=`<i style="left:${x.toFixed(0)}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s"></i>`}
+    for(let i=0;i<(tv?14:28);i++){const x=Math.random()*1920,sz=3+Math.random()*5,d=9+Math.random()*10,dl=-Math.random()*d;h+=`<i style="left:${x.toFixed(0)}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s"></i>`}
     sn.innerHTML=h;R.fx.after(sn)}
   function frame(){
     if(lite&&(skipF=!skipF)){requestAnimationFrame(frame);return}
@@ -1032,7 +1042,7 @@ function create(root,o={}){
       cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;if(p.sp){cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}else{cx.fillRect(p.x,p.y,p.r*1.6,p.r*1.6)}}
     cx.globalAlpha=1;requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if(tv){R.fx.style.display='none';running=true}else requestAnimationFrame(frame);
 
   /* ---------- sleigh flights ---------- */
   function fly(front,dir){
@@ -1073,7 +1083,7 @@ function create(root,o={}){
     for(let i=0;i<=20;i++){const f=i/20;kf.push({transform:`translate(${lerp(xs[0],xs[1],f)}px,${905-Math.abs(Math.sin(f*Math.PI*14))*16}px) scale(${d},1)`})}
     el.animate(kf,{duration:15000,easing:'linear'}).onfinish=()=>{el.remove();if(rider)elfHook.release()};
   }
-  MX={isBusy:()=>busy,stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))};const MO=installMoments(MX);
+  MX={isBusy:()=>busy,stagePt,elfHook,lite,R,root,parts,burst,emit,fly,trot,storm,flyBanner:()=>flyBanner(topLine(M))};MX.tv=tv;const MO=installMoments(MX);
   function ambient(){if(!busy&&!document.hidden&&M.S.moments!==false&&!MO.running)MO.play(Math.random()<.3?'banner':'random');setTimeout(ambient,30000+Math.random()*25000)}
   setTimeout(ambient,6000);
   setInterval(()=>{if(busy)return;const s=document.createElement('div');s.className='shoot';const x=300+Math.random()*1300,y=60+Math.random()*250;s.style.left=x+'px';s.style.top=y+'px';R.back.appendChild(s);
@@ -1121,7 +1131,7 @@ const POLL_SECONDS = 30;
 /* ============================================ */
 const q = new URLSearchParams(location.search);
 const url = q.get('data') || DATA_URL, demo = q.has('demo');
-const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: !new URLSearchParams(location.search).has('full'), lbstep: new URLSearchParams(location.search).has('step') });
+const stage = document.getElementById('stage'), B = TreeBoard.create(stage, { lite: !new URLSearchParams(location.search).has('full'), tv: !new URLSearchParams(location.search).has('full') && !new URLSearchParams(location.search).has('lite'), lbstep: new URLSearchParams(location.search).has('step') });
 const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
 function fit(){
   const de = document.documentElement, vv = window.visualViewport;
